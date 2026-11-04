@@ -1,22 +1,25 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "builds": [
     {
       "edition": "USA (MS-2505)",
       "xex_sha256": "db40df605ade49a612b35a7a24c38f6004bcb17a88ed6b48288de16df9e3987c",
       "nro": "fh1nx.nro",
-      "nro_sha256": "d9614f6b922584e446ed84a43a84e6eb461e3d931d5d6f2e5bbb2d75c18e6c92",
-      "nro_size": 132364485,
-      "glsl_sha256": "4eadce81eb63e2acf96922c7c6be98c13a53f3f5688d35b7b1f2dd2e23b03077",
-      "glsl_size": 3875352,
+      "nro_sha256": "61977d8659a02f3d61315302fb2eced9e93739781f4f468a8749b7eafaac784f",
+      "nro_size": 97855685,
+      "glsl_sha256": "322cf28b7c423f7602f27440d48471ddb166e6fd56f6be602b62d57003c92eae",
+      "glsl_size": 4028016,
       "library_sha256": "b51f8c202012c396bd25e903f7ae98e2ef00074cbc119ccff4dfa9681931e668",
       "library_size": 6732928,
       "nro_gz": "fh1nx.nro.gz",
-      "dksh_sha256": "a8e37170d1983bfc3748f66c2fab7377bf7589f3a7196ffbe50a2887270a3f44",
-      "dksh_size": 44362424,
+      "dksh_sha256": "0be83c0d10c10bf3f4df78d1610ebb58a3dd5d69b58bb2ca58d56e1a546fd922",
+      "dksh_size": 43757336,
       "glsl_gz": "deko3d_glsl.bin.gz",
       "library_gz": "fh1_shaders.nfsspv.gz",
-      "dksh_gz": "shadercache_dksh.bin.gz"
+      "dksh_gz": "shadercache_dksh.bin.gz",
+      "toml_sha256": "eca0aaa0f29fa5603a55c2728ff68daa4600fc3abc5cfe8cc99a7f78839d29bd",
+      "toml_size": 5412,
+      "toml_gz": "fh1nx.toml.gz"
     }
   ]
 }
