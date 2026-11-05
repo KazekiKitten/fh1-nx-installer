@@ -1,9 +1,8 @@
 // Serves the zip the page makes as a normal browser download, streamed while it is written (one chunk per "pull", so
-// memory stays bounded at any size), and keeps the page and the program for use without a connection.
+// memory stays bounded at any size), and keeps the page for use without a connection.
 // Based on nfsmw-nx-installer's sw.js (GPL-3.0).
 
-const PAGE_CACHE = 'fh1-nx-page-v2';  // v2: the in-browser shader tools are gone
-const PROGRAM_CACHE = 'fh1-nx-programs';
+const PAGE_CACHE = 'fh1-nx-page-v3';  // v3: only game_root (no program or shader files)
 const NETWORK_WAIT = 4000;
 
 const jobs = new Map();
@@ -12,7 +11,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     for (const name of await caches.keys()) {
-      if (name !== PAGE_CACHE && name !== PROGRAM_CACHE) {
+      if (name !== PAGE_CACHE) {
         await caches.delete(name);
       }
     }
@@ -47,8 +46,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) {
     return;
   }
-  // The program's address names its SHA-256: a kept copy is always the right one.
-  event.respondWith(url.searchParams.has('sha256') ? fromCache(PROGRAM_CACHE, request, true) : fromCache(PAGE_CACHE, request, false));
+  event.respondWith(fromCache(PAGE_CACHE, request));
 });
 
 function serveDownload({ port, size, filename }) {
@@ -81,17 +79,12 @@ function serveDownload({ port, size, filename }) {
 }
 
 // Page files: the network first (checked with the server, GitHub Pages caches for ten minutes), the kept copy when
-// the network fails or is slow. The program: the kept copy first.
-async function fromCache(name, request, keptFirst) {
+// the network fails or is slow.
+async function fromCache(name, request) {
   const cache = await caches.open(name);
   const key = new URL(request.url);
-  if (!keptFirst) {
-    key.search = '';
-  }
+  key.search = '';
   const kept = await cache.match(key.href);
-  if (kept && keptFirst) {
-    return kept;
-  }
   const network = fetch(request.url, { cache: 'no-cache' }).then(async (fresh) => {
     if (fresh.ok && fresh.type === 'basic') {
       try {

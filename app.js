@@ -141,7 +141,7 @@ startButton.addEventListener('click', async () => {
     log(event.message || 'The worker stopped', true);
     finish('Something went wrong (see above).', true);
   };
-  worker.postMessage({ ...picked, update: $('update').checked, port: channel.port1 }, [channel.port1]);
+  worker.postMessage({ ...picked, port: channel.port1 }, [channel.port1]);
 });
 
 refresh();
