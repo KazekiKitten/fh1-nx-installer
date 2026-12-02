@@ -15,9 +15,12 @@
   p { margin: 8px 0; }
   .muted { color: var(--muted); }
   fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 16px 0; padding: 12px 16px; }
+  legend { font-weight: 600; padding: 0 4px; }
   label { display: block; margin: 6px 0; }
   button { font: inherit; padding: 8px 16px; border-radius: 6px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
   button:disabled { opacity: 0.5; cursor: default; }
+  button.secondary { background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 4px 10px; font-size: 14px; margin-left: 8px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
   progress { width: 100%; height: 12px; margin: 12px 0 4px; }
   #log { background: var(--line); border-radius: 6px; padding: 8px 12px; font: 13px/1.4 ui-monospace, monospace;
          white-space: pre-wrap; max-height: 260px; overflow: auto; margin-top: 8px; }
@@ -35,18 +38,53 @@
     <a href="https://github.com/KazekiKitten/fh1-nx/releases">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx is free
     and never comes with the game's files. If you paid for it, or got it as an NSP with the game inside, it's a pirated
     repack: not official, possibly modified, and not supported.</p>
-  <p class="muted">Makes FH1-nx's <code>game_root</code> folder from your own copy of Forza Horizon. Everything runs in
-    this browser: your game files never get uploaded anywhere. The program itself comes from the
+  <p class="muted">Makes FH1-nx's <code>game_root</code>, <code>title-update-v4</code>, and <code>dlc</code> folders
+    from your own Forza Horizon disc, Title Update 4, and Xbox 360 DLC packs. Everything runs in this browser: your files
+    never get uploaded anywhere. The program itself comes from the
     <a href="https://github.com/KazekiKitten/fh1-nx/releases">releases page</a>.</p>
 
   <fieldset>
-    <legend>Your game</legend>
-    <p>You need the USA retail disc (MS-2505), as an ISO or as the extracted folder with <code>default.xex</code> and
-      <code>media</code>.</p>
+    <legend>Base game (optional if packaging DLC / TU4 only)</legend>
+    <p>USA retail disc (MS-2505), as an ISO or extracted folder with <code>default.xex</code> and <code>media</code>.</p>
     <label><input type="radio" name="kind" value="iso" checked> Disc image (.iso)</label>
     <label><input type="radio" name="kind" value="folder"> Extracted folder</label>
-    <p><input type="file" id="iso" accept=".iso"><input type="file" id="folder" webkitdirectory hidden></p>
+    <div class="row">
+      <input type="file" id="iso" accept=".iso">
+      <input type="file" id="folder" webkitdirectory hidden>
+      <button type="button" id="clear-game" class="secondary" hidden>Clear</button>
+    </div>
   </fieldset>
+
+  <fieldset>
+    <legend>Title Update 4 (optional)</legend>
+    <p>Official Xbox 360 Title Update 4 (<code>4000D145</code>): raw STFS package, <code>.zip</code> archive, or
+      extracted folder containing <code>default.xexp</code>, <code>media.zip</code>, and the facade patches. Needed for
+      <code>fh1nx_v4.nro</code> and the 1000 Club Expansion.</p>
+    <label><input type="radio" name="tu4-kind" value="file" checked> TU4 package / .zip file(s)</label>
+    <label><input type="radio" name="tu4-kind" value="folder"> Extracted TU4 folder</label>
+    <div class="row">
+      <input type="file" id="tu4-file" multiple>
+      <input type="file" id="tu4-folder" webkitdirectory hidden>
+      <button type="button" id="clear-tu4" class="secondary" hidden>Clear</button>
+    </div>
+    <p id="tu4-summary" class="muted"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>DLC packs (optional)</legend>
+    <p>Select one or more Xbox 360 Marketplace DLC packages (STFS containers), <code>.zip</code> archives containing
+      them, or an extracted <code>4D5309C9</code> DLC folder. Verified and unpacked into FH1-nx's shared
+      <code>dlc/</code> layout with exact <code>.header</code> metadata (known corrupt Rally dumps are rejected).</p>
+    <label><input type="radio" name="dlc-kind" value="files" checked> DLC STFS / .zip file(s)</label>
+    <label><input type="radio" name="dlc-kind" value="folder"> DLC folder</label>
+    <div class="row">
+      <input type="file" id="dlc-files" multiple>
+      <input type="file" id="dlc-folder" webkitdirectory hidden>
+      <button type="button" id="clear-dlc" class="secondary" hidden>Clear</button>
+    </div>
+    <p id="dlc-summary" class="muted"></p>
+  </fieldset>
+
   <p><button id="start" disabled>Create fh1-nx.zip</button></p>
 
   <progress id="progress" max="1" value="0" hidden></progress>
@@ -54,24 +92,30 @@
   <div id="log"></div>
 
   <h2>Then</h2>
-  <p>Extract this zip into <code>sdmc:/switch/</code>, and the release zip (<code>fh1-nx-vX.Y.Z.zip</code> from the
+  <p>Extract the downloaded zip (<code>fh1-nx.zip</code> or <code>fh1-nx-addons.zip</code>) into
+    <code>sdmc:/switch/</code>, and extract the release zip (<code>fh1-nx-vX.Y.Z.zip</code> from the
     <a href="https://github.com/KazekiKitten/fh1-nx/releases">releases page</a>) into the same place. You should end
     up with:</p>
   <pre>/switch/fh1-nx/
-  fh1nx.nro             (from the release)
+  fh1nx.nro             (from the release: base disc build)
+  fh1nx_v4.nro          (optional TU4 build, if using Title Update 4)
   deko3d_glsl.bin       (from the release: shaders)
   fh1_shaders.nfsspv    (from the release: shaders)
-  shadercache_dksh.bin  (from the release: the shaders, compiled for the Switch)
+  shadercache_dksh.bin  (from the release: compiled Switch shaders)
   fh1nx.toml            (from the release: settings)
-  game_root/            (from this page: your game files)</pre>
+  game_root/            (from this page: your base game files)
+  title-update-v4/      (optional, from this page: verified TU4 files)
+  dlc/                  (optional, from this page: unpacked DLC + headers)</pre>
   <p>Start it with a title override (hold R while launching a game) or a forwarder set to a 39-bit address space.
-    Album/applet mode doesn't have enough memory. To update FH1-nx later, only the release's files change:
-    <code>game_root</code> stays.</p>
-  <p class="muted">The game files are copied into the zip (about 7 GB) as it downloads. Keep this tab open until the
-    download finishes. Works best in Chrome or Edge on a computer.</p>
+    Album/applet mode doesn't have enough memory. Manage installed DLC packs in-game under
+    <strong>Settings &rarr; DLC</strong>. You can also drop raw Xbox 360 STFS DLC packages directly into
+    <code>sdmc:/switch/fh1-nx/dlc/import/</code> and FH1-nx will unpack them automatically on launch.</p>
+  <p class="muted">Files are streamed into the zip as it downloads. Keep this tab open until the download finishes.
+    Works best in Chrome or Edge on a computer.</p>
 
   <p class="muted">FH1-nx is an unofficial fan project, not affiliated with Microsoft, Playground Games or Turn 10.
-    The game files come from your own copy. Source: <a href="https://github.com/KazekiKitten/fh1-nx">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0).</p>
+    The game, update, and DLC files come from your own copies. Source:
+    <a href="https://github.com/KazekiKitten/fh1-nx">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0).</p>
 </main>
 <script type="module" src="app.js"></script>
 </body>

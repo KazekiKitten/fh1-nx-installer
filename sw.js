@@ -2,7 +2,7 @@
 // memory stays bounded at any size), and keeps the page for use without a connection.
 // Based on nfsmw-nx-installer's sw.js (GPL-3.0).
 
-const PAGE_CACHE = 'fh1-nx-page-v3';  // v3: only game_root (no program or shader files)
+const PAGE_CACHE = 'fh1-nx-page-v4';  // v4: game_root + optional Title Update 4 + Marketplace DLC
 const NETWORK_WAIT = 4000;
 
 const jobs = new Map();

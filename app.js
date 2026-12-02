@@ -1,4 +1,4 @@
-// The page: picks the game, runs worker.js and hands its zip stream to sw.js as a download.
+// The page: picks the base game, Title Update 4, and/or DLC packs, runs worker.js and hands its zip stream to sw.js.
 
 const $ = (id) => document.getElementById(id);
 const startButton = $('start');
@@ -16,42 +16,98 @@ function log(text, error = false) {
 }
 
 function formatSize(bytes) {
-  return bytes >= 1 << 30 ? `${(bytes / (1 << 30)).toFixed(2)} GB` : `${(bytes / (1 << 20)).toFixed(0)} MB`;
+  if (bytes >= 1 << 30) return `${(bytes / (1 << 30)).toFixed(2)} GB`;
+  if (bytes >= 1 << 20) return `${(bytes / (1 << 20)).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-function kind() {
-  return document.querySelector('input[name="kind"]:checked').value;
+function radioValue(name) {
+  return document.querySelector(`input[name="${name}"]:checked`).value;
 }
 
-function source() {
-  if (kind() === 'iso') {
+function folderEntries(inputEl) {
+  const all = [...inputEl.files];
+  if (!all.length) return [];
+  // Strip common top folder so paths start cleanly at the folder's root.
+  const first = (all[0].webkitRelativePath || all[0].name).split('/');
+  const strip = first.length > 1 ? `${first[0]}/` : '';
+  return all.map((file) => {
+    const relative = file.webkitRelativePath || file.name;
+    return { path: strip && relative.startsWith(strip) ? relative.slice(strip.length) : relative, file };
+  });
+}
+
+function fileListEntries(inputEl) {
+  return [...inputEl.files].map((file) => ({ path: file.name, file }));
+}
+
+function gameSource() {
+  if (radioValue('kind') === 'iso') {
     const file = $('iso').files[0];
     return file ? { kind: 'iso', file } : null;
   }
-  const all = [...$('folder').files];
-  if (!all.length) {
-    return null;
+  const entries = folderEntries($('folder'));
+  return entries.length ? { kind: 'folder', entries } : null;
+}
+
+function tu4Source() {
+  if (radioValue('tu4-kind') === 'file') {
+    return fileListEntries($('tu4-file'));
   }
-  // The common top folder goes, so paths start at default.xex / media.
-  const first = (all[0].webkitRelativePath || all[0].name).split('/');
-  const strip = first.length > 1 ? `${first[0]}/` : '';
-  return {
-    kind: 'folder',
-    entries: all.map((file) => {
-      const relative = file.webkitRelativePath || file.name;
-      return { path: strip && relative.startsWith(strip) ? relative.slice(strip.length) : relative, file };
-    }),
-  };
+  return folderEntries($('tu4-folder'));
+}
+
+function dlcSource() {
+  if (radioValue('dlc-kind') === 'files') {
+    return fileListEntries($('dlc-files'));
+  }
+  return folderEntries($('dlc-folder'));
 }
 
 function refresh() {
-  $('iso').hidden = kind() !== 'iso';
-  $('folder').hidden = kind() !== 'folder';
-  startButton.disabled = !source();
+  $('iso').hidden = radioValue('kind') !== 'iso';
+  $('folder').hidden = radioValue('kind') !== 'folder';
+  $('tu4-file').hidden = radioValue('tu4-kind') !== 'file';
+  $('tu4-folder').hidden = radioValue('tu4-kind') !== 'folder';
+  $('dlc-files').hidden = radioValue('dlc-kind') !== 'files';
+  $('dlc-folder').hidden = radioValue('dlc-kind') !== 'folder';
+
+  const game = gameSource();
+  const tu4 = tu4Source();
+  const dlc = dlcSource();
+
+  $('clear-game').hidden = !game;
+  $('clear-tu4').hidden = tu4.length === 0;
+  $('clear-dlc').hidden = dlc.length === 0;
+
+  $('tu4-summary').textContent = tu4.length ? `${tu4.length} file(s) selected` : 'Optional — leave empty for base disc only';
+  $('dlc-summary').textContent = dlc.length ? `${dlc.length} file(s) selected` : 'Optional — select STFS packs, .zip archives, or an extracted DLC folder';
+
+  const hasAny = Boolean(game || tu4.length || dlc.length);
+  const outName = game ? 'fh1-nx.zip' : 'fh1-nx-addons.zip';
+  startButton.textContent = `Create ${outName}`;
+  startButton.disabled = !hasAny;
 }
+
 for (const input of document.querySelectorAll('input')) {
   input.addEventListener('change', refresh);
 }
+
+$('clear-game').addEventListener('click', () => {
+  $('iso').value = '';
+  $('folder').value = '';
+  refresh();
+});
+$('clear-tu4').addEventListener('click', () => {
+  $('tu4-file').value = '';
+  $('tu4-folder').value = '';
+  refresh();
+});
+$('clear-dlc').addEventListener('click', () => {
+  $('dlc-files').value = '';
+  $('dlc-folder').value = '';
+  refresh();
+});
 
 // sw.js serves the zip as a normal download, streamed while it is made.
 async function downloadHelper() {
@@ -61,7 +117,9 @@ async function downloadHelper() {
   await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
   const registration = await navigator.serviceWorker.ready;
   if (!navigator.serviceWorker.controller) {
-    const claimed = new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+    const claimed = new Promise((resolve) =>
+      navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true })
+    );
     registration.active.postMessage({ type: 'claim' });
     await claimed;
   }
@@ -71,8 +129,10 @@ const helper = downloadHelper();
 helper.catch((error) => log(error.message, true));
 
 startButton.addEventListener('click', async () => {
-  const picked = source();
-  if (!picked) {
+  const game = gameSource();
+  const tu4 = tu4Source();
+  const dlc = dlcSource();
+  if (!game && !tu4.length && !dlc.length) {
     return;
   }
   try {
@@ -80,25 +140,27 @@ startButton.addEventListener('click', async () => {
   } catch {
     return;
   }
-  // The helper that controls the page now: a new sw.js installed after the page loaded replaces the one there was
-  // then, and a message to the replaced one is never answered.
   const current = () => navigator.serviceWorker.controller;
   startButton.disabled = true;
   logBox.textContent = '';
   $('progress').hidden = false;
   $('progress').value = 0;
   $('status').textContent = 'Working…';
+  $('status').className = 'muted';
 
   const worker = new Worker('./worker.js', { type: 'module' });
   const channel = new MessageChannel();
   const keepAlive = setInterval(() => current()?.postMessage({ type: 'ping' }), 10000);
+  let activeFilename = game ? 'fh1-nx.zip' : 'fh1-nx-addons.zip';
+
   const finish = (text, error = false) => {
     clearInterval(keepAlive);
     worker.terminate();
     $('status').textContent = text;
     $('status').className = error ? 'error' : 'muted';
-    startButton.disabled = false;
+    refresh();
   };
+
   worker.onmessage = async ({ data }) => {
     if (data.type === 'log') {
       log(data.text);
@@ -106,7 +168,7 @@ startButton.addEventListener('click', async () => {
       $('progress').value = data.fraction;
     } else if (data.type === 'size') {
       const id = crypto.randomUUID();
-      const filename = 'fh1-nx.zip';
+      activeFilename = data.filename || activeFilename;
       const ack = new MessageChannel();
       const registered = new Promise((resolve) => (ack.port1.onmessage = resolve));
       const controller = current();
@@ -115,23 +177,28 @@ startButton.addEventListener('click', async () => {
         finish('Something went wrong (see above).', true);
         return;
       }
-      controller.postMessage({ type: 'download', id, filename, size: data.size }, [channel.port2, ack.port2]);
-      const answered = await Promise.race([registered.then(() => true),
-        new Promise((resolve) => setTimeout(() => resolve(false), 10000))]);
+      controller.postMessage({ type: 'download', id, filename: activeFilename, size: data.size }, [
+        channel.port2,
+        ack.port2,
+      ]);
+      const answered = await Promise.race([
+        registered.then(() => true),
+        new Promise((resolve) => setTimeout(() => resolve(false), 10000)),
+      ]);
       if (!answered) {
         log('The download helper did not answer. Reload the page (F5) and try again.', true);
         finish('Something went wrong (see above).', true);
         return;
       }
-      // A hidden frame opens the download: a navigation always reaches the service worker.
       downloadFrame?.remove();
       downloadFrame = document.createElement('iframe');
       downloadFrame.hidden = true;
-      downloadFrame.src = `./download/${id}/${filename}`;
+      downloadFrame.src = `./download/${id}/${activeFilename}`;
       document.body.appendChild(downloadFrame);
-      log(`Download started (${formatSize(data.size)})`);
+      log(`Download started: ${activeFilename} (${formatSize(data.size)})`);
     } else if (data.type === 'done') {
-      finish('Done. Extract fh1-nx.zip into sdmc:/switch/.');
+      const name = data.result?.filename || activeFilename;
+      finish(`Done. Extract ${name} into sdmc:/switch/.`);
     } else if (data.type === 'error') {
       log(data.message, true);
       finish('Something went wrong (see above).', true);
@@ -141,7 +208,7 @@ startButton.addEventListener('click', async () => {
     log(event.message || 'The worker stopped', true);
     finish('Something went wrong (see above).', true);
   };
-  worker.postMessage({ ...picked, port: channel.port1 }, [channel.port1]);
+  worker.postMessage({ game, tu4, dlc, port: channel.port1 }, [channel.port1]);
 });
 
 refresh();
