@@ -1,5 +1,3 @@
-@@ -1,214 +1,1000 @@
-// The page: picks the base game, Title Update 4, and/or DLC packs, runs worker.js and hands its zip stream to sw.js.
 
 const $ = (id) => document.getElementById(id);
 const startButton = $('start');
