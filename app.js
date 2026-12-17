@@ -1,7 +1,7 @@
 // The page: picks the base game, Title Update 4, and/or DLC packs, optionally prepares the LSFG cache from
 // Lossless.dll, runs worker.js and hands its zip stream to sw.js.
 
-import { prepareLsfg } from './lib/lsfg.js';
+import { cancelLsfg, prepareLsfg } from './lib/lsfg.js';
 
 const $ = (id) => document.getElementById(id);
 const startButton = $('start');
@@ -89,12 +89,13 @@ function refresh() {
   const hasAny = Boolean(game || tu4.length || dlc.length);
   const outName = game ? 'fh1-nx.zip' : 'fh1-nx-addons.zip';
   startButton.textContent = `Create ${outName}`;
-  startButton.disabled = !hasAny || lsfgBusy;
+  startButton.disabled = !hasAny;
 }
 
 // LSFG: Lossless.dll -> shader cache, prepared in the browser as soon as the DLL is picked (lib/lsfg.js).
 let lsfgCache = null; // [{ path: 'lsfg/Cache/<Mode>/<name>', data }] or null
-let lsfgBusy = false;
+let lsfgRun = null; // in-flight preparation promise, or null
+let lsfgSeq = 0;
 
 function lsfgStatus(text, error = false) {
   const el = $('lsfg-status');
@@ -106,42 +107,54 @@ const lsfgIdleText = () =>
   'No Lossless.dll selected. With frame generation on, the zip also gets fh1nx.toml with these settings: ' +
   'extract the release zip first, then this one.';
 
-$('lsfg-dll').addEventListener('change', async () => {
+$('lsfg-dll').addEventListener('change', () => {
   const file = $('lsfg-dll').files[0];
+  const seq = ++lsfgSeq;
   lsfgCache = null;
+  lsfgRun = null;
   $('clear-lsfg').hidden = !file;
   if (!file) {
+    cancelLsfg();
     lsfgStatus(lsfgIdleText());
     refresh();
     return;
   }
-  lsfgBusy = true;
-  refresh();
   lsfgStatus(`Preparing the LSFG shader cache from ${file.name} (Performance)…`);
-  try {
-    const files = await prepareLsfg(file, (mode) => {
-      lsfgStatus(`Preparing the LSFG shader cache from ${file.name} (${mode === 'performance' ? 'Performance' : 'Quality'})…`);
-    });
-    lsfgCache = files;
-    const bytes = files.reduce((sum, f) => sum + f.data.length, 0);
-    lsfgStatus(`LSFG cache ready: ${files.length} files (${formatSize(bytes)}), Performance + Quality.`);
-  } catch (e) {
-    lsfgCache = null;
-    lsfgStatus(
-      e.message === 'notDll'
-        ? 'That file is not Lossless.dll: pick Lossless.dll from your Lossless Scaling folder.'
-        : `LSFG preparation failed: ${e.message}`,
-      true
-    );
-  } finally {
-    lsfgBusy = false;
-    refresh();
-  }
+  const run = (async () => {
+    try {
+      const files = await prepareLsfg(file, (mode) => {
+        if (seq === lsfgSeq) {
+          lsfgStatus(`Preparing the LSFG shader cache from ${file.name} (${mode === 'performance' ? 'Performance' : 'Quality'})…`);
+        }
+      });
+      if (seq !== lsfgSeq) return;
+      lsfgCache = files;
+      const bytes = files.reduce((sum, f) => sum + f.data.length, 0);
+      lsfgStatus(`LSFG cache ready: ${files.length} files (${formatSize(bytes)}), Performance + Quality.`);
+    } catch (e) {
+      if (seq !== lsfgSeq || e.message === 'cancelled') return;
+      lsfgCache = null;
+      lsfgStatus(
+        e.message === 'notDll'
+          ? 'That file is not Lossless.dll: pick Lossless.dll from your Lossless Scaling folder.'
+          : `LSFG preparation failed: ${e.message}`,
+        true
+      );
+    }
+  })();
+  lsfgRun = run;
+  run.then(() => {
+    if (lsfgRun === run) lsfgRun = null;
+  });
+  refresh();
 });
 
 $('clear-lsfg').addEventListener('click', () => {
-  $('lsfg-dll').value = '';
+  ++lsfgSeq;
+  lsfgRun = null;
   lsfgCache = null;
+  cancelLsfg();
+  $('lsfg-dll').value = '';
   $('clear-lsfg').hidden = true;
   lsfgStatus(lsfgIdleText());
   refresh();
@@ -201,6 +214,13 @@ startButton.addEventListener('click', async () => {
   const current = () => navigator.serviceWorker.controller;
   startButton.disabled = true;
   logBox.textContent = '';
+  if (lsfgRun) {
+    log('Waiting for the LSFG shader cache to finish preparing…');
+    await lsfgRun;
+    if ($('lsfg-dll').files[0] && !lsfgCache) {
+      log('LSFG cache was not prepared; building the zip without it.', true);
+    }
+  }
   $('progress').hidden = false;
   $('progress').value = 0;
   $('status').textContent = 'Working…';
