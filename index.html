@@ -147,38 +147,11 @@
     margin-bottom: 10px;
   }
 
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .brand-mark {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: var(--accent);
-    color: #fff;
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 14px;
-    letter-spacing: -0.04em;
-    flex-shrink: 0;
-    box-shadow: var(--shadow-sm);
-  }
-
   h1 {
     font-size: 1.55rem;
     line-height: 1.2;
     letter-spacing: -0.025em;
     margin: 0;
-  }
-
-  .subtitle {
-    margin: 2px 0 0;
-    color: var(--muted);
-    font-size: 0.92rem;
   }
 
   .theme-btn {
@@ -200,25 +173,6 @@
     border-color: var(--border-strong);
   }
 
-  .trust-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 14px 0 16px;
-  }
-
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--muted);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 4px 10px;
-    border-radius: 999px;
-  }
   .lead {
     margin: 0 0 16px;
     color: var(--muted);
@@ -694,21 +648,10 @@
 <main>
   <header class="hero">
     <div class="hero-top">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">FH1</div>
-        <div>
-          <h1>FH1-nx installer</h1>
-          <p class="subtitle">Browser-based packager for Nintendo Switch</p>
-        </div>
-      </div>
+      <h1>FH1-nx installer</h1>
       <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle color theme">
         <span id="theme-label">Theme</span>
       </button>
-    </div>
-
-    <div class="trust-strip">
-      <span class="pill">100% local in browser</span>
-      <span class="pill">Streams directly to .zip</span>
     </div>
 
     <p class="lead">Builds FH1-nx's <code>game_root</code>, <code>title-update-v4</code>, and <code>dlc</code> folders
