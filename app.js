@@ -83,8 +83,8 @@ function refresh() {
   $('clear-tu4').hidden = tu4.length === 0;
   $('clear-dlc').hidden = dlc.length === 0;
 
-  $('tu4-summary').textContent = tu4.length ? `${tu4.length} file(s) selected` : 'Optional — leave empty for base disc only';
-  $('dlc-summary').textContent = dlc.length ? `${dlc.length} file(s) selected` : 'Optional — select STFS packs, .zip archives, or an extracted DLC folder';
+  $('tu4-summary').textContent = tu4.length ? `${tu4.length} file(s) selected` : 'Optional: leave empty for the base disc only';
+  $('dlc-summary').textContent = dlc.length ? `${dlc.length} file(s) selected` : 'Optional: select STFS packs, .zip archives, or an extracted DLC folder';
 
   const hasAny = Boolean(game || tu4.length || dlc.length);
   const outName = game ? 'fh1-nx.zip' : 'fh1-nx-addons.zip';
@@ -103,8 +103,8 @@ function lsfgStatus(text, error = false) {
 }
 
 const lsfgIdleText = () =>
-  'No Lossless.dll selected. When frame generation is enabled, the zip also contains fh1nx.toml with these ' +
-  'settings (extract the release zip first, then this page\'s zip).';
+  'No Lossless.dll selected. With frame generation on, the zip also gets fh1nx.toml with these settings: ' +
+  'extract the release zip first, then this one.';
 
 $('lsfg-dll').addEventListener('change', async () => {
   const file = $('lsfg-dll').files[0];
