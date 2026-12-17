@@ -19,7 +19,7 @@ import {
 } from '../lib/stfs.js';
 import { isZipHeader, listZipEntries } from '../lib/unzip.js';
 import { ZipWriter, crc32Update, zipSize } from '../lib/zip.js';
-import { createPackage, applyLsfgToTemplate } from '../lib/installer.js';
+import { createPackage, applyLsfgToTemplate, identifyGame } from '../lib/installer.js';
 import { prepareLsfg } from '../lib/lsfg.js';
 
 const BLOCK_SIZE = 0x1000;
@@ -502,6 +502,40 @@ async function testCreatePackageAddonsAndMerging() {
   );
 }
 
+function buildSyntheticXex({ mediaId = 0x2b7a1346, titleId = FH1_TITLE_ID, version = 7, baseVersion = 7 } = {}) {
+  const buf = new Uint8Array(0x100);
+  buf.set(new TextEncoder().encode('XEX2'), 0);
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(0x14, 1, false); // optional header count
+  dv.setUint32(0x18, 0x00040006, false); // execution info key
+  dv.setUint32(0x1c, 0x60, false); // execution info offset
+  dv.setUint32(0x60, mediaId, false);
+  dv.setUint32(0x64, version, false);
+  dv.setUint32(0x68, baseVersion, false);
+  dv.setUint32(0x6c, titleId, false);
+  return buf;
+}
+
+async function testIdentifyGameRegionalDiscs() {
+  const releaseDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', 'release');
+  const manifest = JSON.parse(fs.readFileSync(path.join(releaseDir, 'manifest.json'), 'utf8'));
+
+  const euAsia = await identifyGame([memSource(buildSyntheticXex({ mediaId: 0x2b7a1346 }), 'default.xex')], manifest);
+  assert.match(euAsia.build?.edition || '', /Europe\/Asia/);
+
+  const eu = await identifyGame([memSource(buildSyntheticXex({ mediaId: 0x4000d145, version: 12, baseVersion: 12 }), 'default.xex')], manifest);
+  assert.match(eu.build?.edition || '', /^Europe \(/);
+
+  const usa = await identifyGame([memSource(buildSyntheticXex({ mediaId: 0x2dc7007b }), 'default.xex')], manifest);
+  assert.match(usa.build?.edition || '', /USA/);
+
+  const patch = await identifyGame([memSource(buildSyntheticXex({ version: 12, baseVersion: 7 }), 'default.xex')], manifest);
+  assert.equal(patch.build, null, 'a patch (version != base version) must not match a base disc');
+
+  const wrongTitle = await identifyGame([memSource(buildSyntheticXex({ titleId: 0x4d530910 }), 'default.xex')], manifest);
+  assert.equal(wrongTitle.build, null, 'a different title ID must not match');
+}
+
 function testApplyLsfgToTemplate() {
   const template = [
     '#fh1_lsfg = "off"',
@@ -572,6 +606,7 @@ await testContentHeaderBinaryLayout();
 await testStfsReadOnlyAndReadWrite();
 await testUnzipStoreAndDeflate();
 await testCreatePackageAddonsAndMerging();
+await testIdentifyGameRegionalDiscs();
 testApplyLsfgToTemplate();
 await testPrepareLsfgRejectsNonDll();
 await testLsfgBundleSmoke();

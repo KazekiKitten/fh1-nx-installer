@@ -11,8 +11,9 @@ browser: your files never get uploaded. The program and its shader files come fr
 
 ## What it does
 
-1. **Base game (optional):** Checks `default.xex` (SHA-256) against `release/manifest.json` (USA retail disc MS-2505)
-   and copies everything except `$SystemUpdate/` into `fh1-nx/game_root/`.
+1. **Base game (optional):** Checks `default.xex` against `release/manifest.json` (USA and European retail discs
+   MS-2505, identified by SHA-256 or XEX media ID; the Europe/Asia disc includes Russian voice acting) and copies
+   everything except `$SystemUpdate/` into `fh1-nx/game_root/`.
 2. **Title Update 4 (optional):** Unpacks a raw STFS TU4 package, `.zip`, or extracted folder, verifies all 4 canonical
    files (`default.xexp`, `media.zip`, `SpeechFacade_default.xexp`, `XMediaFacade_default.xexp`) against
    `release/tu4_catalog.json`, and writes them into `fh1-nx/title-update-v4/`.
@@ -49,7 +50,7 @@ fh1-nx/
 - `lib/`: ISO (`iso.js`), STFS (`stfs.js`), ZIP reader (`unzip.js`), streaming ZIP writer (`zip.js`), packager (`installer.js`),
   and the LSFG preparer loader (`lsfg.js`)
 - `wasm/lsfgprep-bundle.js`: the LSFG shader-cache preparer built to WebAssembly (vendored from blacklight_reswitch)
-- `release/`: `manifest.json` (supported disc), `tu4_catalog.json` (Title Update 4), `dlc_catalog.json` (21 FH1 DLC packs),
+- `release/`: `manifest.json` (supported discs: USA and Europe, by SHA-256 or XEX media ID), `tu4_catalog.json` (Title Update 4), `dlc_catalog.json` (21 FH1 DLC packs),
   `fh1nx_template.toml` (copy of FH1-nx's `app/fh1_switch.toml`; refresh it with each FH1-nx release)
 - `test/`: Node CLI packager and automated test suite
 

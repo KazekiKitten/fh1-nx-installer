@@ -2,7 +2,16 @@
   "builds": [
     {
       "edition": "USA (MS-2505)",
-      "xex_sha256": "db40df605ade49a612b35a7a24c38f6004bcb17a88ed6b48288de16df9e3987c"
+      "xex_sha256": "db40df605ade49a612b35a7a24c38f6004bcb17a88ed6b48288de16df9e3987c",
+      "media_ids": ["2DC7007B"]
+    },
+    {
+      "edition": "Europe/Asia (MS-2505, includes Russian, Polish, Chinese, Japanese and Korean voice acting)",
+      "media_ids": ["2B7A1346"]
+    },
+    {
+      "edition": "Europe (MS-2505)",
+      "media_ids": ["4000D145"]
     }
   ]
 }
