@@ -1,0 +1,186 @@
+# FH1-nx installer: a copy of FH1-nx's app/fh1_switch.toml (refresh it with each FH1-nx release). The installer
+# includes this file as fh1-nx/fh1nx.toml only when LSFG frame generation is enabled on the page, with the
+# fh1_lsfg / fh1_lsfg_quality lines set from the page's choice; the game also generates this file itself when absent.
+# Forza Horizon (FH1-nx) settings, read at start. Any setting of the build can be overridden here.
+#
+# To change one, remove the # in front of it and edit the value. Lines starting with # are ignored.
+# If this file is deleted, the game writes it again with the defaults.
+
+# ---- Frame rate --------------------------------------------------------------------------------------------------
+
+# FPS cap. "30" is FH1's own rate on the Xbox 360 and keeps the pace even (the menus would otherwise run faster).
+#   "30" (default), "60", "unlimited"
+#fh1_limite_fps = "30"
+
+# The cap's wait, precise (2026-11-21). A single sleep for the whole slot added the thread's wake latency to every frame
+# on the console (veinte31: 53-199-draw scenes did 0.3-3.2 ms of CPU work, the limiter waited ~29 ms, and frames still
+# took 35.0-35.4 ms, 28.3-28.6 fps). Now the sleep is aimed earlier by the lateness it has measured and the last stretch
+# is held by yielding, so the frame lands on its slot. "false" is the old way, for an A/B; the 10 s report's
+# "woke X ms late" says what it costs.
+#fh1_dk_limite_precision = true
+# The stretch held by yielding instead of sleeping, in microseconds before the slot (0 = sleep only, 5000 max).
+#fh1_dk_limite_giro_us = 2000
+
+# GPU speed in handheld mode, in MHz: 460 (default) asks the console for its official 460.8 MHz profile, the same one
+# commercial games use (not an overclock; memory stays at 1331.2 MHz). Faster, but it uses more battery. 0 leaves the
+# console's default 307.2 MHz. Docked mode is never touched.
+#fh1_switch_gpu_mhz = 460
+
+# Native Forza Horizon-styled FPS overlay (PERFORMANCE page, live): single draw in the presenter, touch-draggable.
+#   "off" (default), "on" (compact FPS), "detailed" (FPS, frame time, 1% low, draws, GPU/CPU ms, DR resolution, server ping when online)
+#fh1_fps_overlay = "off"
+# Saved overlay position in 1280x720 title coordinates (-1 = auto top-right; updated automatically when dragged).
+#fh1_fps_overlay_x = -1.0
+#fh1_fps_overlay_y = -1.0
+
+# ---- Image quality -----------------------------------------------------------------------------------------------
+
+# Anti-aliasing. The Xbox 360 draws the game with 4x MSAA. Here:
+#   fh1_antialiasing = "smaa" (default), "fxaa" or "off": SMAA 1x (from reNut: edge detection, blending weights and
+#   blending, three passes over the finished frame, the HUD included) or the cheaper, blurrier FXAA, after the frame is drawn.
+#   fh1_msaa = 0 (default), 2 or 4: the game's own MSAA on the passes it draws multisampled (the scene, the reflections);
+#   live from the menu (applied at the next frame, one hitch), costs GPU time and 45-75 MB. Use one of the two (the settings menu's ANTI-ALIASING row does).
+#fh1_antialiasing = "smaa"   # with fh1_msaa = 2 or 4 leave this "off"
+#fh1_msaa = 0
+
+# Motion blur (PERFORMANCE page, live): true (default) keeps the game's post-process motion blur at native 720p;
+# false disables it (saves ~1.65 ms GPU at native 720p).
+#fh1_motion_blur = true
+
+# Dynamic resolution upscaling (PERFORMANCE page, live):
+#   "sharpen" (default), "bilinear", "fsr_lite" (FSR 1 EASU only), "fsr_full" (FSR 1 EASU + RCAS sharpening), "nearest"
+#fh1_upscale = "sharpen"
+#fh1_fsr_sharpness = 0.25
+
+# LSFG 2x frame generation (PERFORMANCE page, live; requires Lossless.dll shader cache in sdmc:/config/lsfg/Cache/Deko3D):
+#   "off" (default), "30x2" (30->60), "25x2" (25->50), "20x2" (20->40)
+#fh1_lsfg = "off"
+#fh1_lsfg_quality = "performance"   # "performance" (default) or "quality"
+#fh1_lsfg_folder = "sdmc:/config/lsfg"
+
+# ---- Frame pipeline (veinte22, 2026-11-18) ------------------------------------------------------------------------
+# fh1_dk_envio_parcial = N: the GPU gets what is recorded every N draws instead of all of it at the frame's end, so it
+# starts the frame while the recording thread records the rest (the GPU sat idle 5-9 ms a frame between works in
+# veinte21's heavy windows). 0 = off (one submit a frame). Try 500; if the picture breaks or the game hangs, delete it.
+# fh1_dk_copias_sin_barrera = true (default): copies in a row that touch none of each other's images go without a
+# barrier between them. fh1_smaa_mascara = true (default): SMAA's second and third passes shade only the pixels with an
+# edge or next to one (reNut's depth mask); false shades every pixel.
+# fh1_dk_copias_union = true (default): the scene's three tile-band resolves (1280x256, 256, 208 rows) become one copy of all rows plus
+# two skipped, once the chain has been seen and while nothing wrote those rows; false = one copy a band.
+#fh1_dk_envio_parcial = 500
+
+# Resolution: the game draws at 1280x720 (the Xbox 360's) in handheld and docked mode; docked, the Switch scales it
+# to the TV. A higher resolution when docked is not available yet.
+
+# ---- Colour ------------------------------------------------------------------------------------------------------
+
+# A colour filter over the finished image.
+#   "apagado" (off, default), "cine" (film), "sepia", "noir" (black and white), "frio" (cold), "calido" (warm),
+#   "vivo" (vivid), "matrix", "crt" (scanlines), "personalizado" (custom: the values below)
+#fh1_posproceso = "apagado"
+
+# With fh1_posproceso = "personalizado":
+#fh1_posproceso_brillo = "0.00"       # brightness, -1 to 1
+#fh1_posproceso_contraste = "1.00"    # contrast, 1 = unchanged
+#fh1_posproceso_saturacion = "1.00"   # saturation, 0 = black and white, 1 = unchanged
+#fh1_posproceso_vibracion = "0.00"    # vibrance: more colour in dull colours only
+#fh1_posproceso_temperatura = "0.00"  # colour temperature, -1 (blue) to 1 (orange)
+#fh1_posproceso_gamma = "1.00"        # gamma, 1 = unchanged
+#fh1_posproceso_vineta = "0.00"       # vignette (darker corners), 0 to 1
+#fh1_posproceso_lineas = "0.00"       # scanlines, 0 to 1
+
+# ---- Controls ----------------------------------------------------------------------------------------------------
+
+# false (default): the Switch's A, B, X and Y act as the Xbox's A, B, X and Y (by letter). true: by position, as on an
+# Xbox pad (the Switch's bottom button, B, acts as A).
+#input_xbox_layout = false
+
+# ---- Troubleshooting ---------------------------------------------------------------------------------------------
+
+# Log file logs/fh1nx_NNN.log next to the game. Useful for bug reports; turning it off saves a little SD writing.
+#log_to_file = true
+
+# Screenshots of the game's image (and of its intermediate images from the second one on) to captures/ every N
+# frames, up to fh1_capture_max. For bug reports. On (900, about every 30 s) while the port is being debugged; 0 turns
+# them off. Each one pauses the game for a few seconds.
+#fh1_capture_every = 0
+#fh1_capture_max = 10
+
+# Speed-up: a repeated part of the frame that draws nothing visible is applied in one step instead of being read
+# packet by packet. If objects look wrong (stale shadows, wrong materials) only with this on, set it to false and
+# report it.
+#fh1_saltar_buffers_mosaico = false
+# With it, parts that only touch the GPU's scratch and wait registers are applied in one step too. false = refused
+# as before (for an A/B).
+#fh1_mosaico_registros_sin_efecto = true
+
+# Speed-up: the game's audio reverb runs as hand-written code instead of the translated Xbox 360 code (same sound, bit
+# for bit). 2 runs both on every call and logs any difference ("[reverb]" lines), for checking; slower. 0 turns it
+# off.
+#fh1_nativo_reverb = 1
+
+# Speed-up: FMOD's mixing loops (two filters and the mono/stereo mixes) as hand-written code, same sound bit for bit.
+# 2 checks them against the translated code on every call ("[mezcla]" lines); 0 turns them off.
+#fh1_nativo_mezcla = 1
+
+# Speed-up test: vertex data kept on the GPU is rechecked each frame by reading 1 line in this many (8 by default, up
+# to 16). Higher is cheaper. A whole rewrite is still seen the next frame; a small partial change can take up to this
+# many frames to show.
+#fh1_dk_geometria_fases = 8
+
+# The settings menu: the pause menu's SETTINGS row, and L + R + Minus anywhere. false turns the combo off.
+#fh1_menu_combo = true
+
+# ---- Audio, reflections and cheats (settings menu rows) ----------------------------------------------------------
+
+# Audio quality (AUDIO page): the rate FMOD mixes the game's sound at, read when the game starts. 32000 (default) is
+# about two thirds of FMOD's mixing work and loses what is above 16 kHz; 24000 is about half and loses what is above
+# 12 kHz (the native audio output only plays 24000 and 48000: at 32000 the game's own XAudio2 converts the rate); 48000
+# is the game's own.
+#fh1_audio_mezcla_hz = 48000
+
+# Reflection rate (PERFORMANCE page, live): how often the cube map the cars reflect is redrawn. 1.0 (default) is
+# the game's own rate; lower values redraw it less often for frame time (a manual tradeoff, not the default).
+#pinyon_shift_fh1_env_map_rate = 1.0
+
+# Cheats (CHEATS page): Pinyon Shift's trainer. true plays a separate modded profile (a copy of yours, made on the
+# first start), so your own save is never touched; after a restart a TRAINER row appears in the settings menu
+# (credits, time of day and speed, free camera, any car in any event).
+#pinyon_shift_cheats = false
+
+# The debug frame capture (needs gpu_record_thread off): "captura" (default) dumps the next frame to captures/ when
+# you press the Switch's Capture button (the system then takes no screenshot for that press); "palancas" is L3 + R3
+# held together, with the system's screenshots as usual. Each dump is about 75 MB; 8 a session.
+#fh1_volcado_disparo = "captura"
+
+# Skips every draw of these vertex shaders (container hashes, comma separated). The first skipped draw of each is logged.
+# The black lines under the AI cars (2026-11-17) are the spinning-tire blur's draws (shaders_v16: tireRotation,
+# tireDeformation): skipping 6E099F7CC5089164 removes them (its wheels are then not drawn while blurred). On in the
+# the default; "" skips nothing (the lines come back).
+#fh1_dk_saltar_vs = "6E099F7CC5089164"
+
+# ---- Online (Forza Live — configurable in Settings > ONLINE with Server Browser & Switch keyboard) ---------------
+# Server address host[:port]. Defaults to the public Forza Live server so Multiplayer & Xbox LIVE Gold features
+# work out of the box. Set to "" (or choose OFFLINE in Settings > ONLINE > SERVERS) for pure offline mode.
+# Public server: "forza-reimagined.playit.plus:56677"   Own server: "192.168.1.50:21200"
+#live_server = "forza-reimagined.playit.plus:56677"
+# Sign in to Xbox LIVE / Forza Live automatically when live_server is set.
+#live_signin = true
+# Comma-separated custom server addresses saved by Settings > ONLINE > SERVERS.
+#live_saved_servers = ""
+# Optional private room name on the server (empty = public room).
+#live_room = ""
+# Online gamertag (1-15 ASCII letters, digits, or spaces). Also persisted in live_identity.txt.
+#gamertag = ""
+# Enable Photo Mode inside online free roam and lobbies (one-frame shutter, Big Shot disabled online).
+#forza_online_photo = true
+
+# ---- DLC & Title Update 4 (configurable in Settings > DLC) -------------------------------------------------------
+# Place extracted DLC (from the web installer) or raw Xbox 360 STFS DLC packages in /switch/fh1-nx/dlc/.
+# Comma-separated DLC package IDs to hide from the game (managed automatically by Settings > DLC).
+#fh1_hidden_dlc = ""
+# Treasure Map add-on: reveals discount signs and rumoured barn finds in free roam (live).
+#pinyon_shift_dlc_treasure_map = true
+# Optional custom paths for DLC and Title Update 4 (default: dlc/ and title-update-v4/ next to the NRO).
+#fh1_dlc_root = ""
+#fh1_update_root = ""

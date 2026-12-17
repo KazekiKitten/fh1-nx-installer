@@ -1,9 +1,12 @@
 // Makes the package with the page's code in Node, from a disc image/folder and/or Title Update 4 and DLC packs.
 // Usage:
 //   Legacy:   node test/package_node.mjs <game .iso | game folder> <output .zip>
-//   Extended: node test/package_node.mjs [--game <iso|dir>] [--tu4 <file|dir>] [--dlc <file|dir> ...] <output .zip>
+//   Extended: node test/package_node.mjs [--game <iso|dir>] [--tu4 <file|dir>] [--dlc <file|dir> ...]
+//             [--lsfg-mode off|30x2|25x2|20x2] [--lsfg-quality performance|quality]
+//             [--lossless-dll <Lossless.dll>] <output .zip>
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { listIsoFiles } from '../lib/iso.js';
 import { createPackage } from '../lib/installer.js';
 
@@ -11,6 +14,9 @@ const argv = process.argv.slice(2);
 let gamePath = null;
 const tu4Paths = [];
 const dlcPaths = [];
+let lsfgMode = 'off';
+let lsfgQuality = 'performance';
+let losslessDll = null;
 const positional = [];
 
 for (let i = 0; i < argv.length; i++) {
@@ -21,6 +27,12 @@ for (let i = 0; i < argv.length; i++) {
     tu4Paths.push(argv[++i]);
   } else if (arg === '--dlc' && i + 1 < argv.length) {
     dlcPaths.push(argv[++i]);
+  } else if (arg === '--lsfg-mode' && i + 1 < argv.length) {
+    lsfgMode = argv[++i];
+  } else if (arg === '--lsfg-quality' && i + 1 < argv.length) {
+    lsfgQuality = argv[++i];
+  } else if (arg === '--lossless-dll' && i + 1 < argv.length) {
+    losslessDll = argv[++i];
   } else {
     positional.push(arg);
   }
@@ -35,7 +47,8 @@ if (!gamePath && tu4Paths.length === 0 && dlcPaths.length === 0 && positional.le
   console.error(
     'Usage:\n' +
       '  node test/package_node.mjs <game .iso | game folder> <output .zip>\n' +
-      '  node test/package_node.mjs [--game <iso|dir>] [--tu4 <file|dir>] [--dlc <file|dir> ...] <output .zip>'
+      '  node test/package_node.mjs [--game <iso|dir>] [--tu4 <file|dir>] [--dlc <file|dir> ...] <output .zip>\n' +
+      '    [--lsfg-mode off|30x2|25x2|20x2] [--lsfg-quality performance|quality] [--lossless-dll <Lossless.dll>]'
   );
   process.exit(1);
 }
@@ -95,6 +108,46 @@ if (gamePath) {
 const tu4Sources = tu4Paths.flatMap(collectSources);
 const dlcSources = dlcPaths.flatMap(collectSources);
 
+// Lossless.dll -> LSFG cache with the vendored WASM preparer, the way renut_nx_ultimate_base's
+// tools/lsfg_prepare.mjs runs it (empty VM context: no require/process/FS/network for the bundle).
+async function prepareLsfgCache(dllPath, log) {
+  const dll = fs.readFileSync(dllPath);
+  if (dll.length < 1024 || dll[0] !== 0x4d || dll[1] !== 0x5a) throw new Error('not a DLL (missing MZ header)');
+  const bundlePath = path.join(release, '..', 'wasm', 'lsfgprep-bundle.js');
+  const box = {
+    self: { location: { href: '' } },
+    console: { log: () => {}, warn: () => {}, error: (m) => log(`[lsfgprep] ${m}`) },
+    TextDecoder,
+    TextEncoder,
+    performance: { now: () => performance.now() },
+    setTimeout,
+    clearTimeout,
+    crypto: { getRandomValues: (a) => globalThis.crypto.getRandomValues(a) },
+  };
+  box.globalThis = box;
+  const ctx = vm.createContext(box);
+  vm.runInContext(fs.readFileSync(bundlePath, 'utf8'), ctx, { timeout: 30000 });
+  const wasm = Buffer.from(vm.runInContext('self.LSFGPREP.wasm', ctx), 'base64');
+  vm.runInContext(vm.runInContext('self.LSFGPREP.js', ctx), ctx, { timeout: 30000 });
+  box.__wasm = new Uint8Array(wasm);
+  const M = await vm.runInContext('createLsfgPrep({ wasmBinary: __wasm, print: () => {}, printErr: () => {} })', ctx);
+  M.FS.writeFile('/Lossless.dll', new Uint8Array(dll.buffer, dll.byteOffset, dll.length));
+  const files = [];
+  for (const [label, perf] of [['Performance', 1], ['Quality', 0]]) {
+    const out = '/out/' + label;
+    M.FS.mkdirTree(out);
+    const rc = M.ccall('lsfgprep_run', 'number', ['string', 'string', 'number'], ['/Lossless.dll', out, perf]);
+    if (rc !== 0) {
+      throw new Error(`${label}: ${M.UTF8ToString(M.ccall('lsfgprep_error', 'number', [], [])) || 'code ' + rc}`);
+    }
+    for (const name of M.FS.readdir(out)) {
+      if (name === '.' || name === '..') continue;
+      files.push({ path: `lsfg/Cache/${label}/${name}`, data: M.FS.readFile(out + '/' + name) });
+    }
+  }
+  return files;
+}
+
 const manifest = JSON.parse(fs.readFileSync(path.join(release, 'manifest.json'), 'utf8'));
 const tu4Catalog = JSON.parse(fs.readFileSync(path.join(release, 'tu4_catalog.json'), 'utf8'));
 const dlcCatalog = JSON.parse(fs.readFileSync(path.join(release, 'dlc_catalog.json'), 'utf8'));
@@ -106,8 +159,18 @@ const log = (t) => console.log(`${((Date.now() - started) / 1000).toFixed(0).pad
 let size = 0;
 
 try {
+  const lsfgFiles = losslessDll ? await prepareLsfgCache(losslessDll, log) : null;
+  const playerTemplate =
+    lsfgMode !== 'off' ? fs.readFileSync(path.join(release, 'fh1nx_template.toml'), 'utf8') : null;
   const result = await createPackage(
-    { gameFiles, tu4Sources, dlcSources },
+    {
+      gameFiles,
+      tu4Sources,
+      dlcSources,
+      lsfg: { mode: lsfgMode, quality: lsfgQuality },
+      playerTemplate,
+      lsfgFiles,
+    },
     { manifest, tu4Catalog, dlcCatalog },
     sink,
     log,
@@ -117,7 +180,8 @@ try {
   const written = fs.statSync(output).size;
   log(
     `${result.filename}: ${result.files} game files, ${result.tu4Files} TU4 files, ` +
-      `${result.dlcPacks.length} DLC pack(s), ${written} bytes (announced ${size}, ${written === size ? 'same' : 'DIFFERENT'})`
+      `${result.dlcPacks.length} DLC pack(s), LSFG ${result.lsfg || 'off'} (${result.lsfgFiles} cache files), ` +
+      `${written} bytes (announced ${size}, ${written === size ? 'same' : 'DIFFERENT'})`
   );
 } finally {
   for (const fd of openFds) {

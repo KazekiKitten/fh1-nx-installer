@@ -14,6 +14,14 @@ async function fetchJson(url) {
   return response.json();
 }
 
+async function fetchText(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Could not download ${url} (HTTP ${response.status})`);
+  }
+  return response.text();
+}
+
 // Writes one chunk each time the download asks for more.
 function portSink(port) {
   let credits = 0;
@@ -80,20 +88,24 @@ self.onmessage = async ({ data }) => {
     const game = data.game ?? (data.kind ? { kind: data.kind, file: data.file, entries: data.entries } : null);
     const tu4Items = data.tu4 || [];
     const dlcItems = data.dlc || [];
+    const lsfg = data.lsfg && data.lsfg.mode && data.lsfg.mode !== 'off' ? data.lsfg : null;
+    const lsfgFiles = Array.isArray(data.lsfgFiles) ? data.lsfgFiles : null;
 
     if (game) log('Reading the game files');
     const gameFiles = await resolveGameFiles(game);
     const tu4Sources = resolveEntries(tu4Items);
     const dlcSources = resolveEntries(dlcItems);
 
-    const [manifest, tu4Catalog, dlcCatalog] = await Promise.all([
+    const [manifest, tu4Catalog, dlcCatalog, playerTemplate] = await Promise.all([
       gameFiles ? fetchJson(`${base}release/manifest.json`) : Promise.resolve(null),
       tu4Sources.length ? fetchJson(`${base}release/tu4_catalog.json`) : Promise.resolve(null),
       dlcSources.length ? fetchJson(`${base}release/dlc_catalog.json`) : Promise.resolve(null),
+      lsfg ? fetchText(`${base}release/fh1nx_template.toml`) : Promise.resolve(null),
     ]);
+    if (lsfg) log(`LSFG frame generation: ${lsfg.mode} (quality: ${lsfg.quality || 'performance'})`);
 
     const result = await createPackage(
-      { gameFiles, tu4Sources, dlcSources },
+      { gameFiles, tu4Sources, dlcSources, lsfg, playerTemplate, lsfgFiles },
       { manifest, tu4Catalog, dlcCatalog },
       sink,
       log,

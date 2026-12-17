@@ -1,3 +1,7 @@
+// The page: picks the base game, Title Update 4, and/or DLC packs, optionally prepares the LSFG cache from
+// Lossless.dll, runs worker.js and hands its zip stream to sw.js.
+
+import { prepareLsfg } from './lib/lsfg.js';
 
 const $ = (id) => document.getElementById(id);
 const startButton = $('start');
@@ -85,8 +89,63 @@ function refresh() {
   const hasAny = Boolean(game || tu4.length || dlc.length);
   const outName = game ? 'fh1-nx.zip' : 'fh1-nx-addons.zip';
   startButton.textContent = `Create ${outName}`;
-  startButton.disabled = !hasAny;
+  startButton.disabled = !hasAny || lsfgBusy;
 }
+
+// LSFG: Lossless.dll -> shader cache, prepared in the browser as soon as the DLL is picked (lib/lsfg.js).
+let lsfgCache = null; // [{ path: 'lsfg/Cache/<Mode>/<name>', data }] or null
+let lsfgBusy = false;
+
+function lsfgStatus(text, error = false) {
+  const el = $('lsfg-status');
+  el.textContent = text;
+  el.style.color = error ? 'var(--bad, #c62828)' : '';
+}
+
+const lsfgIdleText = () =>
+  'No Lossless.dll selected. When frame generation is enabled, the zip also contains fh1nx.toml with these ' +
+  'settings (extract the release zip first, then this page\'s zip).';
+
+$('lsfg-dll').addEventListener('change', async () => {
+  const file = $('lsfg-dll').files[0];
+  lsfgCache = null;
+  $('clear-lsfg').hidden = !file;
+  if (!file) {
+    lsfgStatus(lsfgIdleText());
+    refresh();
+    return;
+  }
+  lsfgBusy = true;
+  refresh();
+  lsfgStatus(`Preparing the LSFG shader cache from ${file.name} (Performance)…`);
+  try {
+    const files = await prepareLsfg(file, (mode) => {
+      lsfgStatus(`Preparing the LSFG shader cache from ${file.name} (${mode === 'performance' ? 'Performance' : 'Quality'})…`);
+    });
+    lsfgCache = files;
+    const bytes = files.reduce((sum, f) => sum + f.data.length, 0);
+    lsfgStatus(`LSFG cache ready: ${files.length} files (${formatSize(bytes)}), Performance + Quality.`);
+  } catch (e) {
+    lsfgCache = null;
+    lsfgStatus(
+      e.message === 'notDll'
+        ? 'That file is not Lossless.dll: pick Lossless.dll from your Lossless Scaling folder.'
+        : `LSFG preparation failed: ${e.message}`,
+      true
+    );
+  } finally {
+    lsfgBusy = false;
+    refresh();
+  }
+});
+
+$('clear-lsfg').addEventListener('click', () => {
+  $('lsfg-dll').value = '';
+  lsfgCache = null;
+  $('clear-lsfg').hidden = true;
+  lsfgStatus(lsfgIdleText());
+  refresh();
+});
 
 for (const input of document.querySelectorAll('input')) {
   input.addEventListener('change', refresh);
@@ -201,3 +260,23 @@ startButton.addEventListener('click', async () => {
     } else if (data.type === 'error') {
       log(data.message, true);
       finish('Something went wrong (see above).', true);
+    }
+  };
+  worker.onerror = (event) => {
+    log(event.message || 'The worker stopped', true);
+    finish('Something went wrong (see above).', true);
+  };
+  worker.postMessage(
+    {
+      game,
+      tu4,
+      dlc,
+      lsfg: { mode: $('lsfg-mode').value, quality: $('lsfg-quality').value },
+      lsfgFiles: lsfgCache ? lsfgCache.map((f) => ({ path: f.path, data: f.data })) : null,
+      port: channel.port1,
+    },
+    [channel.port1]
+  );
+});
+
+refresh();

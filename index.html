@@ -416,6 +416,21 @@
     background: var(--accent-soft);
   }
 
+  select {
+    font: 0.88rem/1.4 inherit;
+    color: var(--fg);
+    background: var(--surface-alt);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    cursor: pointer;
+  }
+
+  select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
   input[type="file"]::file-selector-button {
     font: 600 0.84rem/1 inherit;
     padding: 7px 12px;
@@ -852,6 +867,52 @@
     <p id="dlc-summary" class="summary-text muted"></p>
   </fieldset>
 
+  <!-- Step 4: LSFG Frame Generation -->
+  <fieldset class="card" data-step="lsfg">
+    <legend class="sr-only">LSFG frame generation (optional)</legend>
+    <div class="card-header">
+      <div class="card-title-group">
+        <span class="step-num">04</span>
+        <h2 class="card-title">LSFG Frame Generation</h2>
+      </div>
+      <span class="badge badge-optional">Optional</span>
+      <span class="badge badge-ready">Ready</span>
+    </div>
+    <p class="card-desc">2x frame generation (30→60, 25→50, 20→40 presented FPS), generated on the Switch from
+      Lossless Scaling's shaders. Select your own <code>Lossless.dll</code>: this page prepares FH1-nx's LSFG
+      shader cache from it in your browser (the DLL and the cache never leave this page) and puts the cache in
+      the zip. Without the cache the game simply runs without frame generation; the mode can also be changed
+      any time in-game under <strong>Settings → Performance</strong>.</p>
+    <div class="meta-tags">
+      <span class="meta-tag">30x2 / 25x2 / 20x2</span>
+      <span class="meta-tag">Lossless.dll</span>
+      <span class="meta-tag">→ lsfg/Cache/</span>
+    </div>
+
+    <label>Frame generation
+      <select id="lsfg-mode">
+        <option value="off" selected>Off</option>
+        <option value="30x2">30 x2 (60 FPS presented)</option>
+        <option value="25x2">25 x2 (50 FPS presented)</option>
+        <option value="20x2">20 x2 (40 FPS presented)</option>
+      </select>
+    </label>
+    <label>LSFG quality
+      <select id="lsfg-quality">
+        <option value="performance" selected>Performance</option>
+        <option value="quality">Quality</option>
+      </select>
+    </label>
+
+    <div class="row">
+      <input type="file" id="lsfg-dll" accept=".dll">
+      <button type="button" id="clear-lsfg" class="secondary" hidden>Clear</button>
+    </div>
+    <p id="lsfg-status" class="summary-text muted">No Lossless.dll selected. When frame generation is enabled,
+      the zip also contains <code>fh1nx.toml</code> with these settings (extract the release zip first, then
+      this page's zip).</p>
+  </fieldset>
+
   <!-- Action & Progress Panel -->
   <section class="action-panel" aria-label="Build output">
     <div class="action-top">
@@ -871,14 +932,15 @@
     <ol class="steps-list">
       <li>
         <span class="idx">1</span>
-        <div>Extract your generated zip (<code>fh1-nx.zip</code> or <code>fh1-nx-addons.zip</code>) directly into
-          <code>sdmc:/switch/</code>.</div>
+        <div>Download the latest <code>fh1-nx-vX.Y.Z.zip</code> from the
+          <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">releases page</a>
+          and extract it into <code>sdmc:/switch/</code>.</div>
       </li>
       <li>
         <span class="idx">2</span>
-        <div>Download the latest <code>fh1-nx-vX.Y.Z.zip</code> from the
-          <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">releases page</a>
-          and extract it into <code>sdmc:/switch/</code> as well.</div>
+        <div>Extract your generated zip (<code>fh1-nx.zip</code> or <code>fh1-nx-addons.zip</code>) into
+          <code>sdmc:/switch/</code> as well (this order matters only with LSFG enabled: this page's
+          <code>fh1nx.toml</code> then wins).</div>
       </li>
       <li>
         <span class="idx">3</span>
@@ -898,10 +960,11 @@
   <span class="t-file">deko3d_glsl.bin</span>       <span class="t-note"># release: shaders</span>
   <span class="t-file">fh1_shaders.nfsspv</span>    <span class="t-note"># release: shaders</span>
   <span class="t-file">shadercache_dksh.bin</span>  <span class="t-note"># release: compiled Switch shaders</span>
-  <span class="t-file">fh1nx.toml</span>            <span class="t-note"># release: settings</span>
+  <span class="t-file">fh1nx.toml</span>            <span class="t-note"># release: settings (replaced by this page's copy only with LSFG enabled)</span>
   <span class="t-gen">game_root/</span>            <span class="t-note"># this page: base game files</span>
   <span class="t-gen">title-update-v4/</span>      <span class="t-note"># this page: verified TU4 files (optional)</span>
-  <span class="t-gen">dlc/</span>                  <span class="t-note"># this page: unpacked DLC + headers (optional)</span></pre>
+  <span class="t-gen">dlc/</span>                  <span class="t-note"># this page: unpacked DLC + headers (optional)</span>
+  <span class="t-gen">lsfg/Cache/</span>           <span class="t-note"># this page: LSFG shader cache from your Lossless.dll (optional)</span></pre>
     </div>
 
     <div class="callout-grid">

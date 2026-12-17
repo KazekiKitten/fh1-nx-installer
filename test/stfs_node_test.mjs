@@ -19,7 +19,8 @@ import {
 } from '../lib/stfs.js';
 import { isZipHeader, listZipEntries } from '../lib/unzip.js';
 import { ZipWriter, crc32Update, zipSize } from '../lib/zip.js';
-import { createPackage } from '../lib/installer.js';
+import { createPackage, applyLsfgToTemplate } from '../lib/installer.js';
+import { prepareLsfg } from '../lib/lsfg.js';
 
 const BLOCK_SIZE = 0x1000;
 
@@ -400,11 +401,27 @@ async function testCreatePackageAddonsAndMerging() {
     close: async () => {},
   };
 
+  const lsfgManifest = new TextEncoder().encode('fake LSFG manifest');
+  const lsfgModule = new Uint8Array([0xde, 0xad, 0xbe, 0xef]);
+  const playerTemplate = [
+    '#fh1_lsfg = "off"',
+    '#fh1_lsfg_quality = "performance"   # "performance" (default) or "quality"',
+    '#fh1_lsfg_folder = "sdmc:/config/lsfg"',
+    'fh1_limite_fps = "30"',
+    '',
+  ].join('\n');
+
   const result = await createPackage(
     {
       gameFiles: null,
       tu4Sources: [memSource(tu4Stfs, 'TU_4000D145')],
       dlcSources: [memSource(dlcStfs1, 'dec_ign_v1'), memSource(dlcZip, 'dec_ign_v2.zip')],
+      lsfg: { mode: '30x2', quality: 'quality' },
+      playerTemplate,
+      lsfgFiles: [
+        { path: 'lsfg/Cache/Performance/manifest.bin', data: lsfgManifest },
+        { path: 'lsfg/Cache/Quality/module_000.dksh', data: lsfgModule },
+      ],
     },
     { manifest: null, tu4Catalog: syntheticTu4Catalog, dlcCatalog },
     sink,
@@ -428,6 +445,8 @@ async function testCreatePackageAddonsAndMerging() {
   assert.equal(outBytes.length, announcedSize, 'exact zipSize must match written ZIP bytes');
   assert.equal(result.tu4Files, 4);
   assert.equal(result.dlcPacks.length, 1);
+  assert.equal(result.lsfg, '30x2');
+  assert.equal(result.lsfgFiles, 2);
 
   // Read the produced ZIP back and check every entry + merged license_mask in .header!
   const outEntries = await listZipEntries(memSource(outBytes, 'fh1-nx-addons.zip'));
@@ -451,6 +470,22 @@ async function testCreatePackageAddonsAndMerging() {
   assert.ok(dataEnt, 'missing DLC payload entry');
   assert.deepEqual(await dataEnt.read(0, dataEnt.size), dlcFileBytes);
 
+  // LSFG: fh1nx.toml carries the page's frame-generation choice; the prepared cache lands under lsfg/Cache/.
+  const tomlEnt = byZipPath.get('fh1-nx/fh1nx.toml');
+  assert.ok(tomlEnt, 'missing fh1nx.toml entry');
+  const tomlText = new TextDecoder().decode(await tomlEnt.read(0, tomlEnt.size));
+  assert.match(tomlText, /^fh1_lsfg = "30x2"$/m);
+  assert.match(tomlText, /^fh1_lsfg_quality = "quality"$/m);
+  assert.match(tomlText, /^fh1_limite_fps = "30"$/m);
+  assert.ok(!/^#fh1_lsfg /m.test(tomlText), 'fh1_lsfg must be uncommented');
+
+  const lsfgPerf = byZipPath.get('fh1-nx/lsfg/Cache/Performance/manifest.bin');
+  assert.ok(lsfgPerf, 'missing LSFG Performance manifest');
+  assert.deepEqual(await lsfgPerf.read(0, lsfgPerf.size), lsfgManifest);
+  const lsfgQual = byZipPath.get('fh1-nx/lsfg/Cache/Quality/module_000.dksh');
+  assert.ok(lsfgQual, 'missing LSFG Quality module');
+  assert.deepEqual(await lsfgQual.read(0, lsfgQual.size), lsfgModule);
+
   // Verify wrong Title ID is rejected cleanly.
   const wrongTitleStfs = buildSyntheticStfs({
     titleId: 0x4d530910,
@@ -467,9 +502,77 @@ async function testCreatePackageAddonsAndMerging() {
   );
 }
 
+function testApplyLsfgToTemplate() {
+  const template = [
+    '#fh1_lsfg = "off"',
+    '#fh1_lsfg_quality = "performance"   # "performance" (default) or "quality"',
+    '#fh1_lsfg_folder = "sdmc:/config/lsfg"',
+    '',
+  ].join('\n');
+  const out = applyLsfgToTemplate(template, { mode: '25x2', quality: 'performance' });
+  assert.match(out, /^fh1_lsfg = "25x2"$/m);
+  assert.match(out, /^fh1_lsfg_quality = "performance"$/m);
+  assert.match(out, /^#fh1_lsfg_folder/m, 'folder line stays untouched');
+  assert.throws(() => applyLsfgToTemplate(template, { mode: '60x2' }), /Unknown LSFG frame generation mode/);
+  assert.throws(() => applyLsfgToTemplate(template, { mode: '30x2', quality: 'ultra' }), /Unknown LSFG quality/);
+  assert.throws(() => applyLsfgToTemplate('fh1_limite_fps = "30"\n', { mode: '30x2' }), /no fh1_lsfg settings/);
+  assert.throws(() => applyLsfgToTemplate(null, { mode: '30x2' }), /template is missing/);
+}
+
+async function testPrepareLsfgRejectsNonDll() {
+  const notDll = { arrayBuffer: async () => new ArrayBuffer(2048) };
+  await assert.rejects(() => prepareLsfg(notDll, () => {}), /notDll/);
+  const tiny = { arrayBuffer: async () => new ArrayBuffer(16) };
+  await assert.rejects(() => prepareLsfg(tiny, () => {}), /notDll/);
+}
+
+// The vendored preparer bundle must load and instantiate; a garbage DLL (MZ header only) must fail inside
+// lsfgprep_run with an error string, not crash the host. (A real Lossless.dll conversion needs the user's
+// own DLL and is exercised in the browser.)
+async function testLsfgBundleSmoke() {
+  const bundlePath = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'wasm', 'lsfgprep-bundle.js');
+  if (!fs.existsSync(bundlePath)) {
+    console.log('  (lsfgprep bundle absent, skipping)');
+    return;
+  }
+  const vm = await import('node:vm');
+  const box = {
+    self: { location: { href: '' } },
+    console: { log: () => {}, warn: () => {}, error: () => {} },
+    TextDecoder,
+    TextEncoder,
+    performance: { now: () => performance.now() },
+    setTimeout,
+    clearTimeout,
+    crypto: { getRandomValues: (a) => globalThis.crypto.getRandomValues(a) },
+  };
+  box.globalThis = box;
+  const ctx = vm.createContext(box);
+  vm.runInContext(fs.readFileSync(bundlePath, 'utf8'), ctx, { timeout: 30000 });
+  const wasmB64 = vm.runInContext('self.LSFGPREP.wasm', ctx);
+  assert.equal(typeof wasmB64, 'string');
+  assert.ok(wasmB64.length > 100000, 'wasm payload looks too small');
+  vm.runInContext(vm.runInContext('self.LSFGPREP.js', ctx), ctx, { timeout: 30000 });
+  box.__wasm = new Uint8Array(Buffer.from(wasmB64, 'base64'));
+  const M = await vm.runInContext('createLsfgPrep({ wasmBinary: __wasm, print: () => {}, printErr: () => {} })', ctx);
+  assert.equal(typeof M.ccall, 'function');
+  const garbage = new Uint8Array(4096);
+  garbage[0] = 0x4d;
+  garbage[1] = 0x5a;
+  M.FS.writeFile('/Lossless.dll', garbage);
+  M.FS.mkdirTree('/out/Performance');
+  const rc = M.ccall('lsfgprep_run', 'number', ['string', 'string', 'number'], ['/Lossless.dll', '/out/Performance', 1]);
+  assert.notEqual(rc, 0, 'garbage DLL must be rejected');
+  const err = M.UTF8ToString(M.ccall('lsfgprep_error', 'number', [], []));
+  assert.ok(typeof err === 'string' && err.length > 0, 'preparer must report an error string');
+}
+
 await testSha256MatchesWebCrypto();
 await testContentHeaderBinaryLayout();
 await testStfsReadOnlyAndReadWrite();
 await testUnzipStoreAndDeflate();
 await testCreatePackageAddonsAndMerging();
+testApplyLsfgToTemplate();
+await testPrepareLsfgRejectsNonDll();
+await testLsfgBundleSmoke();
 console.log('stfs_node_test: ALL PASSED');
