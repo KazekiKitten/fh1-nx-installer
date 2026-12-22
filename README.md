@@ -1,4 +1,6 @@
 # FH1-nx installer
+this is not the main page for the game, only the installer. 
+Main page at https://github.com/KazekiKitten/fh1-nx
 
 **Open it here: https://kazekikitten.github.io/fh1-nx-installer/**
 
