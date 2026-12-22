@@ -2,92 +2,116 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FH1-nx Installer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f5f6f8;
-    --surface: #ffffff;
-    --surface-alt: #f0f2f5;
-    --fg: #111318;
-    --muted: #5c6370;
-    --border: #e2e5eb;
-    --border-strong: #cbd1dc;
-    --accent: #d43d1a;
-    --accent-hover: #b83213;
+    /* Light Mode: Architectural Off-White & Crisp White */
+    --bg: #F4F5F7;
+    --surface: #FFFFFF;
+    --surface-recessed: #ECEEF2;
+    --border: #DFE2E8;
+    --border-strong: #C5CBD6;
+    --ink: #111318;
+    --muted: #5C6370;
+
+    /* Single Disciplined Accent: FH1 Vermilion-Coral */
+    --accent: #D43D1A;
+    --accent-hover: #B83213;
     --accent-soft: rgba(212, 61, 26, 0.08);
-    --ok: #15803d;
+
+    /* Single Quiet Status: Muted Emerald */
+    --ok: #15803D;
     --ok-soft: rgba(21, 128, 61, 0.1);
-    --bad: #c62828;
+    --ok-border: rgba(21, 128, 61, 0.25);
+
+    /* Subtle Destructive Hover (Clear button / Error status) */
+    --bad: #C62828;
     --bad-soft: rgba(198, 40, 40, 0.07);
-    --bad-border: rgba(198, 40, 40, 0.28);
-    --info-soft: rgba(37, 99, 235, 0.07);
-    --info-border: rgba(37, 99, 235, 0.25);
-    --info-fg: #1d4ed8;
-    --code-bg: #eef0f4;
-    --term-bg: #121419;
-    --term-fg: #e2e6ee;
-    --term-muted: #8b94a5;
-    --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
-    --shadow-md: 0 4px 14px rgba(16, 24, 40, 0.06);
-    --radius: 12px;
-    --radius-sm: 8px;
+    --bad-border: rgba(198, 40, 40, 0.26);
+
+    /* Terminal / Code Surface */
+    --code-bg: #E8EBF0;
+    --term-bg: #14171D;
+    --term-fg: #E2E6EE;
+    --term-muted: #8892A4;
+
+    --warn: #9A5B00;
+
+    --shadow-sm: 0 1px 2px rgba(17, 19, 24, 0.04);
+    --shadow-md: 0 4px 12px rgba(17, 19, 24, 0.05);
+    --radius: 10px;
+    --radius-sm: 7px;
+
+    --font-sans: 'Instrument Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0e1014;
+      --bg: #0F1115;
       --surface: #161920;
-      --surface-alt: #1e222b;
-      --fg: #f0f2f6;
-      --muted: #98a1b2;
-      --border: #272c38;
-      --border-strong: #3a4152;
-      --accent: #f05a30;
-      --accent-hover: #ff6e45;
-      --accent-soft: rgba(240, 90, 48, 0.14);
-      --ok: #4ade80;
-      --ok-soft: rgba(74, 222, 128, 0.14);
-      --bad: #f87171;
+      --surface-recessed: #1D212A;
+      --border: #272C37;
+      --border-strong: #394050;
+      --ink: #F0F2F6;
+      --muted: #8E97A8;
+
+      --accent: #EE5A34;
+      --accent-hover: #F56C49;
+      --accent-soft: rgba(238, 90, 52, 0.14);
+
+      --ok: #4ADE80;
+      --ok-soft: rgba(74, 222, 128, 0.12);
+      --ok-border: rgba(74, 222, 128, 0.28);
+
+      --bad: #F87171;
       --bad-soft: rgba(248, 113, 113, 0.1);
-      --bad-border: rgba(248, 113, 113, 0.32);
-      --info-soft: rgba(96, 165, 250, 0.1);
-      --info-border: rgba(96, 165, 250, 0.28);
-      --info-fg: #93c5fd;
+      --bad-border: rgba(248, 113, 113, 0.3);
+
+      --warn: #FBBF24;
       --code-bg: #222733;
-      --term-bg: #0a0c10;
-      --term-fg: #e2e6ee;
-      --term-muted: #7f899c;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+      --term-bg: #0B0D11;
+      --term-fg: #E2E6EE;
+      --term-muted: #7C8598;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.32);
     }
   }
 
   :root[data-theme="dark"] {
-    --bg: #0e1014;
+    --bg: #0F1115;
     --surface: #161920;
-    --surface-alt: #1e222b;
-    --fg: #f0f2f6;
-    --muted: #98a1b2;
-    --border: #272c38;
-    --border-strong: #3a4152;
-    --accent: #f05a30;
-    --accent-hover: #ff6e45;
-    --accent-soft: rgba(240, 90, 48, 0.14);
-    --ok: #4ade80;
-    --ok-soft: rgba(74, 222, 128, 0.14);
-    --bad: #f87171;
+    --surface-recessed: #1D212A;
+    --border: #272C37;
+    --border-strong: #394050;
+    --ink: #F0F2F6;
+    --muted: #8E97A8;
+
+    --accent: #EE5A34;
+    --accent-hover: #F56C49;
+    --accent-soft: rgba(238, 90, 52, 0.14);
+
+    --ok: #4ADE80;
+    --ok-soft: rgba(74, 222, 128, 0.12);
+    --ok-border: rgba(74, 222, 128, 0.28);
+
+    --bad: #F87171;
     --bad-soft: rgba(248, 113, 113, 0.1);
-    --bad-border: rgba(248, 113, 113, 0.32);
-    --info-soft: rgba(96, 165, 250, 0.1);
-    --info-border: rgba(96, 165, 250, 0.28);
-    --info-fg: #93c5fd;
+    --bad-border: rgba(248, 113, 113, 0.3);
+
+    --warn: #FBBF24;
     --code-bg: #222733;
-    --term-bg: #0a0c10;
-    --term-fg: #e2e6ee;
-    --term-muted: #7f899c;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+    --term-bg: #0B0D11;
+    --term-fg: #E2E6EE;
+    --term-muted: #7C8598;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.32);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -108,8 +132,8 @@
   body {
     margin: 0;
     background: var(--bg);
-    color: var(--fg);
-    font: 15px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    font: 400 14.5px/1.55 var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
 
@@ -121,37 +145,85 @@
   a:hover { text-decoration: underline; }
 
   code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.86em;
+    font-family: var(--font-mono);
+    font-size: 0.84em;
     background: var(--code-bg);
     padding: 0.12em 0.42em;
-    border-radius: 5px;
+    border-radius: 4px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   main {
-    max-width: 780px;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: 32px 18px 64px;
+    padding: 24px 24px 48px;
   }
 
-  /* Header */
-  .hero {
-    margin-bottom: 24px;
-  }
-
-  .hero-top {
+  /* Compact Single-Row Top Header */
+  .topbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 10px;
+    gap: 14px 20px;
+    margin-bottom: 16px;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   h1 {
-    font-size: 1.55rem;
+    font-size: 1.35rem;
+    font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.025em;
     margin: 0;
+  }
+
+  .brand-sub {
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Clean 2-Tab Pill Switcher */
+  .view-tabs {
+    display: inline-flex;
+    background: var(--surface-recessed);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .tab-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 0;
+    border-radius: 5px;
+    padding: 6px 14px;
+    font: 500 0.84rem/1.2 var(--font-sans);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn[aria-selected="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
   }
 
   .theme-btn {
@@ -159,8 +231,8 @@
     color: var(--muted);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    padding: 7px 10px;
-    font: 500 13px/1 inherit;
+    padding: 7px 12px;
+    font: 500 0.82rem/1.2 var(--font-sans);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -169,77 +241,222 @@
     transition: border-color 0.15s, color 0.15s;
   }
   .theme-btn:hover {
-    color: var(--fg);
+    color: var(--ink);
     border-color: var(--border-strong);
   }
 
-  .lead {
-    margin: 0 0 16px;
+  /* Compact Language Selector with Crisp SVG Flags */
+  .lang-dropdown {
+    position: relative;
+  }
+
+  .lang-trigger {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    font: 500 0.82rem/1.2 var(--font-sans);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .lang-trigger:hover {
+    border-color: var(--border-strong);
+  }
+
+  .lang-chevron {
+    color: var(--muted);
+    transition: transform 0.15s ease;
+    flex-shrink: 0;
+  }
+  .lang-trigger[aria-expanded="true"] .lang-chevron {
+    transform: rotate(180deg);
+  }
+
+  .flag-icon {
+    width: 18px;
+    height: 12px;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(17, 19, 24, 0.14);
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .lang-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 164px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    padding: 4px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .lang-option {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    padding: 7px 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--ink);
+    font: 500 0.82rem/1.2 var(--font-sans);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.12s;
+  }
+  .lang-option:hover {
+    background: var(--surface-recessed);
+  }
+  .lang-option[aria-selected="true"] {
+    background: var(--surface-recessed);
+    font-weight: 600;
+  }
+
+  .lang-option-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lang-check {
+    color: var(--accent);
+    opacity: 0;
+    flex-shrink: 0;
+  }
+  .lang-option[aria-selected="true"] .lang-check {
+    opacity: 1;
+  }
+
+  /* Understated Official-Sources Notice */
+  .notice-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 14px;
+    margin-bottom: 20px;
+    font-size: 0.84rem;
     color: var(--muted);
   }
-
-  /* Alert banner */
-  .warning {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    background: var(--bad-soft);
-    border: 1px solid var(--bad-border);
-    border-left: 4px solid var(--bad);
-    border-radius: var(--radius-sm);
-    padding: 12px 14px;
-    margin: 0 0 24px;
-    font-size: 0.9rem;
-    line-height: 1.5;
-  }
-  .warning svg {
-    color: var(--bad);
+  .notice-strip svg {
+    color: var(--muted);
     flex-shrink: 0;
-    margin-top: 2px;
   }
-  .warning p { margin: 0; }
-  .warning strong { color: var(--bad); }
+  .notice-strip p { margin: 0; }
+  .notice-strip strong { color: var(--ink); font-weight: 600; }
 
-  /* Step Cards (styled fieldsets so app.js hooks stay intact) */
+  /* TAB 1: 2-Column Workspace (Wide Left ~1fr / Sticky Right 340px) */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .accordion-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Collapsible Accordion Cards (fieldset.card for app.js compatibility) */
   fieldset.card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 20px;
-    margin: 0 0 16px;
+    padding: 0;
+    margin: 0;
+    min-width: 0; /* fieldsets default to min-content, which long file names would stretch */
     box-shadow: var(--shadow-sm);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
   fieldset.card.has-selection {
-    border-color: var(--ok);
-    box-shadow: 0 0 0 1px var(--ok-soft), var(--shadow-sm);
+    border-color: var(--ok-border);
   }
 
-  .card-header {
+  fieldset.card.drag-highlight {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+
+  /* Single-Row Accordion Header (~52px tall) */
+  .card-trigger {
+    width: 100%;
+    min-height: 52px;
+    background: transparent;
+    border: 0;
+    padding: 12px 18px;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 8px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--ink);
+    font: inherit;
+    transition: background 0.15s;
+  }
+  .card-trigger:hover { background: var(--surface-recessed); }
+
+  .card-head-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-width: 0;
   }
 
   .card-title {
-    font-size: 1.05rem;
-    font-weight: 650;
+    font-size: 0.96rem;
+    font-weight: 600;
     letter-spacing: -0.01em;
     margin: 0;
   }
 
+  .card-path {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    background: var(--surface-recessed);
+    border: 1px solid var(--border);
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+
+  .card-head-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
   .badge {
-    font-size: 12px;
+    font-size: 0.74rem;
     font-weight: 600;
     padding: 2px 9px;
     border-radius: 999px;
     white-space: nowrap;
   }
   .badge-optional {
-    background: var(--surface-alt);
+    background: var(--surface-recessed);
     color: var(--muted);
     border: 1px solid var(--border);
   }
@@ -247,43 +464,54 @@
     display: none;
     background: var(--ok-soft);
     color: var(--ok);
-    border: 1px solid transparent;
+    border: 1px solid var(--ok-border);
   }
   fieldset.card.has-selection .badge-optional { display: none; }
   fieldset.card.has-selection .badge-ready { display: inline-flex; align-items: center; gap: 4px; }
 
-  .card-desc {
-    margin: 0 0 14px;
+  .chevron {
     color: var(--muted);
-    font-size: 0.9rem;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
   }
+  fieldset.card.is-open .chevron { transform: rotate(180deg); }
 
-  .meta-tags {
+  /* Expanded Accordion Body */
+  .card-body {
+    padding: 16px 18px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  fieldset.card:not(.is-open) .card-body { display: none; }
+
+  .card-body-top {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin: -6px 0 14px;
-  }
-  .meta-tag {
-    font-family: ui-monospace, SFMono-Regular, monospace;
-    font-size: 11.5px;
-    color: var(--muted);
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    padding: 1px 7px;
-    border-radius: 5px;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px 16px;
   }
 
-  /* Segmented Radio Controls */
+  .card-desc {
+    margin: 0;
+    flex: 1;
+    min-width: 240px;
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  /* Segmented Radio Toggle */
   .segmented {
     display: inline-flex;
-    flex-wrap: wrap;
-    background: var(--surface-alt);
+    background: var(--surface-recessed);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     padding: 3px;
-    gap: 3px;
-    margin-bottom: 12px;
+    gap: 2px;
+    flex-shrink: 0;
   }
 
   .seg-option {
@@ -302,109 +530,97 @@
 
   .seg-option span {
     display: block;
-    padding: 6px 13px;
-    border-radius: 7px;
-    font-size: 0.85rem;
-    font-weight: 550;
+    padding: 5px 11px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    font-weight: 500;
     color: var(--muted);
-    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
     user-select: none;
   }
-
-  .seg-option:hover span { color: var(--fg); }
-
+  .seg-option:hover span { color: var(--ink); }
   .seg-option input[type="radio"]:checked + span {
     background: var(--surface);
-    color: var(--fg);
+    color: var(--ink);
+    font-weight: 600;
     box-shadow: var(--shadow-sm);
   }
-
   .seg-option input[type="radio"]:focus-visible + span {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
-  /* File Picker Row */
-  .row {
+  /* LSFG 2-Column Select Grid */
+  .select-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .select-grid label {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-  }
-
-  input[type="file"] {
-    flex: 1;
-    min-width: 0;
-    font: 0.88rem/1.4 inherit;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.8rem;
+    font-weight: 600;
     color: var(--muted);
-    background: var(--surface-alt);
-    border: 1.5px dashed var(--border-strong);
-    border-radius: var(--radius-sm);
-    padding: 10px 12px;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
-  }
-
-  input[type="file"]:hover,
-  input[type="file"].drag-over {
-    border-color: var(--accent);
-    background: var(--accent-soft);
   }
 
   select {
-    font: 0.88rem/1.4 inherit;
-    color: var(--fg);
-    background: var(--surface-alt);
-    border: 1.5px solid var(--border-strong);
+    width: 100%;
+    font: 500 0.86rem/1.35 var(--font-sans);
+    color: var(--ink);
+    background: var(--surface-recessed);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
     padding: 8px 10px;
     cursor: pointer;
   }
 
-  select:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
+  /* Comfortable Dashed File Dropzone */
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
-  input[type="file"]::file-selector-button {
-    font: 600 0.84rem/1 inherit;
-    padding: 7px 12px;
-    margin-right: 12px;
-    border-radius: 6px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--fg);
-    cursor: pointer;
+  /* The real file input covers the whole box, so click, keyboard and folder drop stay native */
+  .drop {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 72px;
+    padding: 12px 16px;
+    background: var(--surface-recessed);
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
     transition: border-color 0.15s, background 0.15s;
   }
-
-  input[type="file"]::file-selector-button:hover {
-    border-color: var(--accent);
-  }
-
-  .summary-text {
-    margin: 10px 0 0;
-    font-size: 0.85rem;
-    color: var(--muted);
-  }
-  .summary-text:empty { display: none; }
-
-  /* Buttons */
-  button {
-    font: 600 0.95rem/1.2 inherit;
-    border-radius: var(--radius-sm);
-    border: 0;
-    cursor: pointer;
-    transition: background 0.15s ease, transform 0.08s ease, opacity 0.15s ease, border-color 0.15s ease;
-  }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 1; }
+  .drop input[type="file"]::file-selector-button { cursor: pointer; }
+  .drop:hover, .drop:has(input.drag-over) { border-color: var(--accent); background: var(--accent-soft); }
+  .drop:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .drop:has(input:disabled) { opacity: 0.55; }
+  .drop-icon { color: var(--muted); flex-shrink: 0; }
+  .drop-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .drop-title { font-weight: 600; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .drop-sub { color: var(--muted); font-size: 0.8rem; }
+  fieldset.card.has-selection .drop { border-style: solid; }
 
   button.secondary {
     background: var(--surface);
     color: var(--muted);
     border: 1px solid var(--border-strong);
-    padding: 10px 14px;
-    font-size: 0.85rem;
+    border-radius: var(--radius-sm);
+    padding: 9px 13px;
+    font: 600 0.82rem/1 var(--font-sans);
+    cursor: pointer;
     flex-shrink: 0;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
   }
   button.secondary:hover {
     color: var(--bad);
@@ -412,64 +628,158 @@
     background: var(--bad-soft);
   }
 
-  /* Build & Output Panel */
-  .action-panel {
+  .summary-text {
+    margin: -4px 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .summary-text:empty { display: none; }
+
+  /* Right Column: Quiet, Crisp Sticky Output & Manifest Card */
+  .output-panel {
+    position: sticky;
+    top: 24px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 20px;
-    margin: 20px 0 32px;
+    padding: 18px;
     box-shadow: var(--shadow-md);
-  }
-
-  .action-top {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
     gap: 14px;
   }
 
+  .manifest-box {
+    background: var(--surface-recessed);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .manifest-header {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font: 600 0.78rem/1 var(--font-mono);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .manifest-header span.label {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .manifest-list {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .manifest-row {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    padding: 7px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-align: left;
+    transition: background 0.12s, color 0.12s;
+  }
+  .manifest-row:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .manifest-row.is-ready {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .manifest-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .manifest-row.is-ready .status-dot {
+    background: var(--ok);
+  }
+
+  .manifest-state {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    color: var(--muted);
+    white-space: nowrap;
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .manifest-row.is-ready .manifest-state {
+    color: var(--ok);
+    font-weight: 600;
+  }
+
+  /* Primary Build CTA */
   #start {
     width: 100%;
-    padding: 13px 20px;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: var(--radius-sm);
     background: var(--accent);
-    color: #fff;
-    font-size: 1rem;
+    color: #FFFFFF;
+    font: 600 0.94rem/1.2 var(--font-sans);
     letter-spacing: -0.01em;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.08s, opacity 0.15s;
   }
   #start:hover:not(:disabled) { background: var(--accent-hover); }
   #start:active:not(:disabled) { transform: translateY(1px); }
   #start:disabled {
-    opacity: 0.45;
+    opacity: 0.42;
     cursor: not-allowed;
   }
 
   .stream-hint {
-    margin: 10px 0 0;
-    font-size: 0.83rem;
+    margin: -6px 0 0;
+    font-size: 0.78rem;
     color: var(--muted);
     text-align: center;
   }
 
   progress {
     width: 100%;
-    height: 10px;
-    margin: 16px 0 6px;
+    height: 7px;
     appearance: none;
     border: none;
     border-radius: 999px;
     overflow: hidden;
-    background: var(--surface-alt);
+    background: var(--surface-recessed);
   }
-  progress::-webkit-progress-bar {
-    background: var(--surface-alt);
-    border-radius: 999px;
-  }
+  progress::-webkit-progress-bar { background: var(--surface-recessed); border-radius: 999px; }
   progress::-webkit-progress-value {
     background: var(--accent);
     border-radius: 999px;
@@ -481,49 +791,42 @@
   }
 
   #status {
-    margin: 8px 0 0;
-    font-size: 0.88rem;
+    margin: -4px 0 0;
+    font-size: 0.82rem;
     color: var(--muted);
   }
   #status:empty { display: none; }
-
-  .error {
-    color: var(--bad) !important;
-    font-weight: 600;
-  }
+  .muted { color: var(--muted); }
+  .error { color: var(--bad) !important; font-weight: 600; }
 
   #log {
     background: var(--term-bg);
     color: var(--term-fg);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    padding: 12px 14px;
-    font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    padding: 10px 12px;
+    font: 400 0.76rem/1.55 var(--font-mono);
     white-space: pre-wrap;
     word-break: break-word;
-    max-height: 280px;
+    max-height: 220px;
     overflow: auto;
-    margin-top: 12px;
   }
   #log:empty { display: none; }
 
-  /* Post-Install Guide */
-  .guide-section {
-    margin-top: 36px;
-  }
-
-  .guide-section h2 {
-    font-size: 1.2rem;
-    letter-spacing: -0.02em;
-    margin: 0 0 14px;
+  /* TAB 2: Switch Guide (Clean 2-Column Layout) */
+  .guide-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
   }
 
   .steps-list {
     list-style: none;
     padding: 0;
-    margin: 0 0 18px;
+    margin: 0 0 14px;
     display: grid;
-    gap: 12px;
+    gap: 10px;
   }
 
   .steps-list li {
@@ -532,72 +835,32 @@
     align-items: flex-start;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 13px 15px;
-    font-size: 0.92rem;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-size: 0.88rem;
+    box-shadow: var(--shadow-sm);
   }
 
   .steps-list .idx {
     width: 24px;
     height: 24px;
-    border-radius: 999px;
-    background: var(--surface-alt);
+    border-radius: 6px;
+    background: var(--surface-recessed);
     border: 1px solid var(--border-strong);
-    color: var(--fg);
-    font-size: 12px;
-    font-weight: 700;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
     display: grid;
     place-items: center;
     flex-shrink: 0;
     margin-top: 1px;
   }
 
-  .tree-card {
-    background: var(--term-bg);
-    color: var(--term-fg);
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    overflow: hidden;
-    margin: 16px 0;
-  }
-
-  .tree-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 9px 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    font: 600 12.5px/1 ui-monospace, SFMono-Regular, monospace;
-    color: var(--term-muted);
-  }
-
-  .copy-btn {
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--term-fg);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    padding: 4px 10px;
-    font-size: 11.5px;
-    border-radius: 6px;
-  }
-  .copy-btn:hover { background: rgba(255, 255, 255, 0.15); }
-
-  .tree-card pre {
-    margin: 0;
-    padding: 14px 16px;
-    overflow-x: auto;
-    font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    background: transparent;
-  }
-  .tree-card .t-dir { color: #7dd3fc; font-weight: 600; }
-  .tree-card .t-file { color: #f8fafc; }
-  .tree-card .t-note { color: var(--term-muted); }
-  .tree-card .t-gen { color: #86efac; }
-
   .callout-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px;
-    margin-top: 16px;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
 
   .callout {
@@ -605,29 +868,66 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     padding: 13px 15px;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
+    box-shadow: var(--shadow-sm);
   }
   .callout-title {
-    font-weight: 650;
+    font-weight: 600;
     margin: 0 0 4px;
-    font-size: 0.9rem;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    font-size: 0.86rem;
+    color: var(--ink);
   }
   .callout p { margin: 0; color: var(--muted); }
-  .callout.info {
-    background: var(--info-soft);
-    border-color: var(--info-border);
+
+  .tree-card {
+    background: var(--term-bg);
+    color: var(--term-fg);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
   }
-  .callout.info .callout-title { color: var(--info-fg); }
+
+  .tree-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font: 500 0.78rem/1 var(--font-mono);
+    color: var(--term-muted);
+  }
+
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--term-fg);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 5px 10px;
+    font: 500 0.74rem/1 var(--font-mono);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+  .tree-card pre {
+    margin: 0;
+    padding: 16px;
+    overflow-x: auto;
+    font: 400 0.8rem/1.65 var(--font-mono);
+    background: transparent;
+  }
+  .t-dir  { color: #E2E6EE; font-weight: 600; }
+  .t-file { color: #CBD5E1; }
+  .t-note { color: var(--term-muted); }
+  .t-gen  { color: #4ADE80; font-weight: 500; }
 
   footer {
-    margin-top: 40px;
-    padding-top: 20px;
+    margin-top: 32px;
+    padding-top: 16px;
     border-top: 1px solid var(--border);
     color: var(--muted);
-    font-size: 0.83rem;
+    font-size: 0.8rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -635,324 +935,1590 @@
   }
   footer p { margin: 0; }
 
-  @media (max-width: 560px) {
-    main { padding: 20px 14px 48px; }
-    fieldset.card, .action-panel { padding: 16px; }
+  /* Feedback states */
+  .note { margin: -4px 0 0; font-size: 0.82rem; font-weight: 500; }
+  .note.warn { color: var(--warn); }
+  fieldset.card.has-warning { border-color: var(--warn); }
+  fieldset.card.has-warning .badge-ready { background: transparent; color: var(--warn); border-color: var(--warn); }
+  .drop-hint { margin: -6px 0 0; font-size: 0.78rem; color: var(--muted); }
+  .action-hint { margin: -6px 0 0; font-size: 0.8rem; color: var(--muted); text-align: center; }
+  .action-hint:empty { display: none; }
+  .status-line { display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; }
+  .status-line #status { margin: 0; }
+  #percent { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .status-line:has(#status:empty) { display: none; }
+  #open-guide { color: var(--ink); }
+  #open-guide:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  input:disabled, select:disabled, button.secondary:disabled { cursor: not-allowed; opacity: 0.55; }
+
+  .badge-warn { display: none; color: var(--warn); border: 1px solid var(--warn); }
+  fieldset.card.has-warning .badge-optional, fieldset.card.has-warning .badge-ready { display: none; }
+  fieldset.card.has-warning .badge-warn { display: inline-flex; }
+  .manifest-row.has-warning .status-dot { background: var(--warn); }
+  .manifest-row.has-warning .manifest-state { color: var(--warn); font-weight: 600; }
+  .select-grid label:has(select:disabled) { opacity: 0.55; }
+  .status-line[data-state] { padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid; }
+  .status-line[data-state="ok"] { background: var(--ok-soft); border-color: var(--ok-border); }
+  .status-line[data-state="bad"] { background: var(--bad-soft); border-color: var(--bad-border); }
+  #copy-log:hover { color: var(--ink); border-color: var(--accent); background: var(--accent-soft); }
+  .tab-btn { white-space: nowrap; }
+  .copy-btn { white-space: nowrap; }
+  .tree-bar { flex-wrap: wrap; gap: 8px; }
+  .tree { padding: 14px 16px 16px; font: 400 0.8rem/1.6 var(--font-mono); overflow-wrap: anywhere; }
+  .tree ul { list-style: none; margin: 0; padding: 0 0 0 14px; }
+  .tree li { display: grid; grid-template-columns: minmax(0, 12.5em) minmax(0, 1fr); gap: 0 12px; padding: 2px 0; }
+  .t-group { margin: 12px 0 4px; font: 600 0.78rem/1.4 var(--font-sans); color: var(--term-muted); }
+
+  /* Narrow screens: the Create button follows the user once there is something to build */
+  @media (max-width: 900px) {
+    #panel-build:has(#status:empty) #start:not(:disabled) {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      width: auto;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+    }
+    body:has(#panel-build:not([hidden]) #status:empty):has(#start:not(:disabled)) main { padding-bottom: 96px; }
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .workspace, .guide-grid { grid-template-columns: minmax(0, 1fr); }
+    .output-panel { position: static; }
+  }
+
+  @media (max-width: 600px) {
+    main { padding: 16px 14px 36px; }
+    .select-grid, .callout-grid { grid-template-columns: 1fr; }
+    .topbar-right { width: 100%; flex-wrap: wrap; justify-content: flex-end; }
+    .view-tabs { order: 3; width: 100%; }
+    .tab-btn { flex: 1; padding: 9px 8px; }
+    .card-path { display: none; }
+    .tree li { grid-template-columns: 1fr; padding: 4px 0; }
     .row { flex-direction: column; align-items: stretch; }
     .segmented { width: 100%; }
     .seg-option { flex: 1; text-align: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
   }
 </style>
 </head>
 <body>
 <main>
-  <header class="hero">
-    <div class="hero-top">
-      <h1>FH1-nx installer</h1>
-      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle color theme">
-        <span id="theme-label">Theme</span>
-      </button>
+  <!-- Compact Single-Row Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <h1 data-i18n="appTitle">FH1-nx Installer</h1>
+      <span class="brand-sub" data-i18n-html="appSub">Builds SD folders from your own copies · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">GitHub Releases</a></span>
     </div>
 
-    <p class="lead">Builds FH1-nx's <code>game_root</code>, <code>title-update-v4</code>, and <code>dlc</code> folders
-      from your own Forza Horizon disc, Title Update 4, and Xbox 360 DLC packs. The homebrew executable itself comes from
-      the <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">GitHub releases page</a>.</p>
-
-    <div class="warning" role="note">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      <p><strong>Official sources only:</strong> this page and
-        <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>.
-        FH1-nx is free and never includes game files. If you paid for it, or got an NSP with the game bundled inside,
-        it's an unofficial pirated repack (possibly modified and not supported).</p>
+    <div class="topbar-right">
+      <div class="view-tabs" role="tablist" aria-label="Installer sections">
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-build" aria-selected="true" aria-controls="panel-build" data-i18n="tabBuild">1. Build Zip</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-guide" aria-selected="false" aria-controls="panel-guide" data-i18n="tabGuide">2. Switch Guide</button>
+      </div>
+      <div class="lang-dropdown" id="lang-dropdown">
+        <button type="button" class="lang-trigger" id="lang-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+          <span id="lang-current-flag"></span>
+          <span id="lang-current-label">English</span>
+          <svg class="lang-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="lang-menu" id="lang-menu" role="listbox" aria-label="Language" hidden></div>
+      </div>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle color theme">
+        <span id="theme-label">Dark</span>
+      </button>
     </div>
   </header>
 
-  <!-- Step 1: Base Game -->
-  <fieldset class="card" data-step="game">
-    <legend class="sr-only">Base game (optional if packaging DLC / TU4 only)</legend>
-    <div class="card-header">
-      <h2 class="card-title">Base game</h2>
-      <span class="badge badge-optional">Optional if add-ons only</span>
-      <span class="badge badge-ready">Ready</span>
-    </div>
-    <p class="card-desc">USA or European retail disc as an <code>.iso</code> or extracted folder containing <code>default.xex</code> and <code>media</code>. The Europe/Asia disc includes Russian voice acting.</p>
-    <div class="meta-tags">
-      <span class="meta-tag">MS-2505</span>
-      <span class="meta-tag">USA / EU</span>
-      <span class="meta-tag">→ game_root/</span>
-    </div>
+  <!-- Slim Official-Sources Notice -->
+  <div class="notice-strip" role="note">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <p data-i18n-html="notice"><strong>Official sources only:</strong> this page and <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx is free and never includes game files; paid or pre-bundled NSPs are unofficial repacks.</p>
+  </div>
 
-    <div class="segmented" role="radiogroup" aria-label="Base game source format">
-      <label class="seg-option">
-        <input type="radio" name="kind" value="iso" checked>
-        <span>Disc image (.iso)</span>
-      </label>
-      <label class="seg-option">
-        <input type="radio" name="kind" value="folder">
-        <span>Extracted folder</span>
-      </label>
-    </div>
+  <!-- TAB 1: INSTALLER WORKSPACE -->
+  <div id="panel-build" role="tabpanel" aria-labelledby="tab-btn-build">
+    <div class="workspace">
+      <!-- Left Column: Collapsible Accordions -->
+      <div class="accordion-stack">
+        <!-- Base Game (Expanded by default) -->
+        <fieldset class="card is-open" data-step="game">
+          <legend class="sr-only">Base game (optional if packaging DLC / TU4 only)</legend>
+          <button type="button" class="card-trigger" aria-expanded="true">
+            <div class="card-head-left">
+              <span class="card-title" id="game-name" data-i18n="gameTitle">Base game</span>
+              <span class="card-path">game_root/</span>
+            </div>
+            <div class="card-head-right">
+              <span class="badge badge-optional" data-i18n="badgeOptional">Optional</span>
+              <span class="badge badge-ready" data-i18n="badgeReady">Ready</span>
+              <span class="badge badge-warn" data-i18n="badgeCheck">Check</span>
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </button>
 
-    <div class="row">
-      <input type="file" id="iso" accept=".iso">
-      <input type="file" id="folder" webkitdirectory hidden>
-      <button type="button" id="clear-game" class="secondary" hidden>Clear</button>
-    </div>
-  </fieldset>
+          <div class="card-body">
+            <div class="card-body-top">
+              <p class="card-desc" data-i18n-html="gameDesc">USA or European retail disc (<code>MS-2505</code>) as an <code>.iso</code> or extracted folder containing <code>default.xex</code> and <code>media</code>. The Europe/Asia disc includes Russian voice acting.</p>
+              <div class="segmented" role="radiogroup" aria-label="Base game source format">
+                <label class="seg-option">
+                  <input type="radio" name="kind" value="iso" checked>
+                  <span data-i18n="gameRadioIso">Disc image (.iso)</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="kind" value="folder">
+                  <span data-i18n="gameRadioFolder">Extracted folder</span>
+                </label>
+              </div>
+            </div>
 
-  <!-- Step 2: Title Update 4 -->
-  <fieldset class="card" data-step="tu4">
-    <legend class="sr-only">Title Update 4 (optional)</legend>
-    <div class="card-header">
-      <h2 class="card-title">Title update 4</h2>
-      <span class="badge badge-optional">Optional</span>
-      <span class="badge badge-ready">Ready</span>
-    </div>
-    <p class="card-desc">Official Xbox 360 Title Update 4: raw STFS package, <code>.zip</code> archive, or extracted folder
-      with <code>default.xexp</code>, <code>media.zip</code>, and facade patches. Required for <code>fh1nx_v4.nro</code>
-      and the 1000 Club Expansion.</p>
-    <div class="meta-tags">
-      <span class="meta-tag">4000D145</span>
-      <span class="meta-tag">→ title-update-v4/</span>
-    </div>
+            <div class="row">
+              <div class="drop">
+                <input type="file" id="iso" accept=".iso" aria-labelledby="game-name game-pick" aria-describedby="game-sub">
+                <input type="file" id="folder" webkitdirectory hidden aria-labelledby="game-name game-pick" aria-describedby="game-sub">
+                <svg class="drop-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                <span class="drop-text">
+                  <strong id="game-pick" class="drop-title" aria-live="polite">Choose a file</strong>
+                  <span id="game-sub" class="drop-sub">or drag and drop here</span>
+                </span>
+              </div>
+              <button type="button" id="clear-game" class="secondary" hidden data-i18n="btnClear">Clear</button>
+            </div>
+            <p id="game-note" class="note warn" role="alert" hidden></p>
+          </div>
+        </fieldset>
 
-    <div class="segmented" role="radiogroup" aria-label="Title Update 4 source format">
-      <label class="seg-option">
-        <input type="radio" name="tu4-kind" value="file" checked>
-        <span>TU4 package / .zip file(s)</span>
-      </label>
-      <label class="seg-option">
-        <input type="radio" name="tu4-kind" value="folder">
-        <span>Extracted TU4 folder</span>
-      </label>
-    </div>
+        <!-- Title Update 4 (Collapsed by default) -->
+        <fieldset class="card" data-step="tu4">
+          <legend class="sr-only">Title Update 4 (optional)</legend>
+          <button type="button" class="card-trigger" aria-expanded="false">
+            <div class="card-head-left">
+              <span class="card-title" id="tu4-name" data-i18n="tu4Title">Title Update 4</span>
+              <span class="card-path">title-update-v4/</span>
+            </div>
+            <div class="card-head-right">
+              <span class="badge badge-optional" data-i18n="badgeOptional">Optional</span>
+              <span class="badge badge-ready" data-i18n="badgeReady">Ready</span>
+              <span class="badge badge-warn" data-i18n="badgeCheck">Check</span>
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </button>
 
-    <div class="row">
-      <input type="file" id="tu4-file" multiple>
-      <input type="file" id="tu4-folder" webkitdirectory hidden>
-      <button type="button" id="clear-tu4" class="secondary" hidden>Clear</button>
-    </div>
-    <p id="tu4-summary" class="summary-text muted"></p>
-  </fieldset>
+          <div class="card-body">
+            <div class="card-body-top">
+              <p class="card-desc" data-i18n-html="tu4Desc">Official Xbox 360 Title Update 4 (<code>4000D145</code>): raw STFS package, <code>.zip</code> archive, or extracted folder with <code>default.xexp</code>, <code>media.zip</code>, and facade patches. Required for <code>fh1nx_v4.nro</code> and the 1000 Club Expansion.</p>
+              <div class="segmented" role="radiogroup" aria-label="Title Update 4 source format">
+                <label class="seg-option">
+                  <input type="radio" name="tu4-kind" value="file" checked>
+                  <span data-i18n="tu4RadioFile">TU4 package / .zip file(s)</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="tu4-kind" value="folder">
+                  <span data-i18n="tu4RadioFolder">Extracted TU4 folder</span>
+                </label>
+              </div>
+            </div>
 
-  <!-- Step 3: DLC Packs -->
-  <fieldset class="card" data-step="dlc">
-    <legend class="sr-only">DLC packs (optional)</legend>
-    <div class="card-header">
-      <h2 class="card-title">DLC packs</h2>
-      <span class="badge badge-optional">Optional</span>
-      <span class="badge badge-ready">Ready</span>
-    </div>
-    <p class="card-desc">One or more Xbox 360 Marketplace STFS packages, <code>.zip</code> archives containing them, or an
-      extracted <code>4D5309C9</code> folder. Verified and unpacked with exact <code>.header</code> metadata
-      (known corrupt Rally dumps are automatically rejected).</p>
-    <div class="meta-tags">
-      <span class="meta-tag">4D5309C9</span>
-      <span class="meta-tag">→ dlc/</span>
-    </div>
+            <div class="row">
+              <div class="drop">
+                <input type="file" id="tu4-file" multiple aria-labelledby="tu4-name tu4-pick" aria-describedby="tu4-sub">
+                <input type="file" id="tu4-folder" webkitdirectory hidden aria-labelledby="tu4-name tu4-pick" aria-describedby="tu4-sub">
+                <svg class="drop-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                <span class="drop-text">
+                  <strong id="tu4-pick" class="drop-title" aria-live="polite">Choose a file</strong>
+                  <span id="tu4-sub" class="drop-sub">or drag and drop here</span>
+                </span>
+              </div>
+              <button type="button" id="clear-tu4" class="secondary" hidden data-i18n="btnClear">Clear</button>
+            </div>
+            <p id="tu4-note" class="note warn" role="alert" hidden></p>
+          </div>
+        </fieldset>
 
-    <div class="segmented" role="radiogroup" aria-label="DLC source format">
-      <label class="seg-option">
-        <input type="radio" name="dlc-kind" value="files" checked>
-        <span>DLC STFS / .zip file(s)</span>
-      </label>
-      <label class="seg-option">
-        <input type="radio" name="dlc-kind" value="folder">
-        <span>DLC folder</span>
-      </label>
-    </div>
+        <!-- DLC Packs (Collapsed by default) -->
+        <fieldset class="card" data-step="dlc">
+          <legend class="sr-only">DLC packs (optional)</legend>
+          <button type="button" class="card-trigger" aria-expanded="false">
+            <div class="card-head-left">
+              <span class="card-title" id="dlc-name" data-i18n="dlcTitle">DLC packs</span>
+              <span class="card-path">dlc/</span>
+            </div>
+            <div class="card-head-right">
+              <span class="badge badge-optional" data-i18n="badgeOptional">Optional</span>
+              <span class="badge badge-ready" data-i18n="badgeReady">Ready</span>
+              <span class="badge badge-warn" data-i18n="badgeCheck">Check</span>
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </button>
 
-    <div class="row">
-      <input type="file" id="dlc-files" multiple>
-      <input type="file" id="dlc-folder" webkitdirectory hidden>
-      <button type="button" id="clear-dlc" class="secondary" hidden>Clear</button>
-    </div>
-    <p id="dlc-summary" class="summary-text muted"></p>
-  </fieldset>
+          <div class="card-body">
+            <div class="card-body-top">
+              <p class="card-desc" data-i18n-html="dlcDesc">One or more Xbox 360 Marketplace STFS packages, <code>.zip</code> archives containing them, or an extracted <code>4D5309C9</code> folder. Verified and unpacked with exact <code>.header</code> metadata (known corrupt Rally dumps are automatically rejected).</p>
+              <div class="segmented" role="radiogroup" aria-label="DLC source format">
+                <label class="seg-option">
+                  <input type="radio" name="dlc-kind" value="files" checked>
+                  <span data-i18n="dlcRadioFiles">DLC STFS / .zip file(s)</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="dlc-kind" value="folder">
+                  <span data-i18n="dlcRadioFolder">DLC folder</span>
+                </label>
+              </div>
+            </div>
 
-  <!-- Step 4: LSFG Frame Generation -->
-  <fieldset class="card" data-step="lsfg">
-    <legend class="sr-only">LSFG frame generation (optional)</legend>
-    <div class="card-header">
-      <h2 class="card-title">LSFG frame generation</h2>
-      <span class="badge badge-optional">Optional</span>
-      <span class="badge badge-ready">Ready</span>
-    </div>
-    <p class="card-desc">2x frame generation (30→60, 25→50, 20→40 presented FPS). Select your
-      <code>Lossless.dll</code> to prepare FH1-nx's LSFG shader cache in your browser; the zip gets the cache.
-      Without the cache, the game runs without frame generation. You can also change the mode in-game
-      (<strong>Settings → Performance</strong>).</p>
-    <div class="meta-tags">
-      <span class="meta-tag">→ lsfg/Cache/</span>
-    </div>
+            <div class="row">
+              <div class="drop">
+                <input type="file" id="dlc-files" multiple aria-labelledby="dlc-name dlc-pick" aria-describedby="dlc-sub">
+                <input type="file" id="dlc-folder" webkitdirectory hidden aria-labelledby="dlc-name dlc-pick" aria-describedby="dlc-sub">
+                <svg class="drop-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                <span class="drop-text">
+                  <strong id="dlc-pick" class="drop-title" aria-live="polite">Choose a file</strong>
+                  <span id="dlc-sub" class="drop-sub">or drag and drop here</span>
+                </span>
+              </div>
+              <button type="button" id="clear-dlc" class="secondary" hidden data-i18n="btnClear">Clear</button>
+            </div>
+            <p id="dlc-note" class="note warn" role="alert" hidden></p>
+          </div>
+        </fieldset>
 
-    <label>Frame generation
-      <select id="lsfg-mode">
-        <option value="off" selected>Off</option>
-        <option value="30x2">30 x2 (60 FPS presented)</option>
-        <option value="25x2">25 x2 (50 FPS presented)</option>
-        <option value="20x2">20 x2 (40 FPS presented)</option>
-      </select>
-    </label>
-    <label>LSFG quality
-      <select id="lsfg-quality">
-        <option value="performance" selected>Performance</option>
-        <option value="quality">Quality</option>
-      </select>
-    </label>
+        <!-- LSFG Frame Generation (Collapsed by default) -->
+        <fieldset class="card" data-step="lsfg">
+          <legend class="sr-only">LSFG frame generation (optional)</legend>
+          <button type="button" class="card-trigger" aria-expanded="false">
+            <div class="card-head-left">
+              <span class="card-title" id="lsfg-name" data-i18n="lsfgTitle">LSFG frame generation</span>
+              <span class="card-path">lsfg/Cache/</span>
+            </div>
+            <div class="card-head-right">
+              <span class="badge badge-optional" data-i18n="badgeOptional">Optional</span>
+              <span class="badge badge-ready" data-i18n="badgeReady">Ready</span>
+              <span class="badge badge-warn" data-i18n="badgeCheck">Check</span>
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </button>
 
-    <div class="row">
-      <input type="file" id="lsfg-dll" accept=".dll">
-      <button type="button" id="clear-lsfg" class="secondary" hidden>Clear</button>
-    </div>
-    <p id="lsfg-status" class="summary-text muted">No Lossless.dll selected. With frame generation on, the zip
-      also gets <code>fh1nx.toml</code> with these settings: extract the release zip first, then this one.</p>
-  </fieldset>
+          <div class="card-body">
+            <p class="card-desc" data-i18n-html="lsfgDesc">2x frame generation (30→60, 25→50, 20→40 presented FPS). Select your <code>Lossless.dll</code> to prepare FH1-nx's LSFG shader cache in your browser; the zip gets the cache. Without the cache, the game runs without frame generation. You can also change the mode in-game (<strong>Settings → Performance</strong>).</p>
 
-  <!-- Action & Progress Panel -->
-  <section class="action-panel" aria-label="Build output">
-    <div class="action-top">
-      <button id="start" disabled>Create fh1-nx.zip</button>
-    </div>
-    <p class="stream-hint">Keep this tab open while downloading. Works best in Chrome or Edge on desktop.</p>
+            <div class="row">
+              <div class="drop">
+                <input type="file" id="lsfg-dll" accept=".dll" aria-labelledby="lsfg-name lsfg-pick" aria-describedby="lsfg-sub">
+                <svg class="drop-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                <span class="drop-text">
+                  <strong id="lsfg-pick" class="drop-title" aria-live="polite">Choose a file</strong>
+                  <span id="lsfg-sub" class="drop-sub">or drag and drop here</span>
+                </span>
+              </div>
+              <button type="button" id="clear-lsfg" class="secondary" hidden data-i18n="btnClear">Clear</button>
+            </div>
+            <p id="lsfg-status" class="summary-text" aria-live="polite">No <code>Lossless.dll</code> selected. With frame generation on, the zip also gets <code>fh1nx.toml</code> with these settings: extract the release zip first, then this one.</p>
+            <p id="lsfg-note" class="note warn" role="alert" hidden></p>
 
-    <progress id="progress" max="1" value="0" hidden></progress>
-    <p id="status" class="muted" aria-live="polite"></p>
-    <div id="log" role="log" aria-live="polite"></div>
-  </section>
-
-  <!-- Post-Install Instructions -->
-  <section class="guide-section">
-    <h2>Install on your Switch</h2>
-
-    <ol class="steps-list">
-      <li>
-        <span class="idx">1</span>
-        <div>Download the latest <code>fh1-nx-vX.Y.Z.zip</code> from the
-          <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">releases page</a>
-          and extract it into <code>sdmc:/switch/</code>.</div>
-      </li>
-      <li>
-        <span class="idx">2</span>
-        <div>Extract your generated zip (<code>fh1-nx.zip</code> or <code>fh1-nx-addons.zip</code>) into
-          <code>sdmc:/switch/</code> as well (this order matters only with LSFG enabled: this page's
-          <code>fh1nx.toml</code> then wins).</div>
-      </li>
-      <li>
-        <span class="idx">3</span>
-        <div>Launch via <strong>Title Override</strong> (hold <code>R</code> while opening any installed game) or a
-          forwarder configured with a <strong>39-bit address space</strong>.</div>
-      </li>
-    </ol>
-
-    <div class="tree-card">
-      <div class="tree-bar">
-        <span>Expected SD card layout</span>
-        <button type="button" class="copy-btn" id="copy-path">Copy /switch/fh1-nx/</button>
+            <div class="select-grid">
+              <label><span data-i18n="lsfgModeLabel">Frame generation</span>
+                <select id="lsfg-mode">
+                  <option value="off" selected data-i18n="lsfgOff">Off</option>
+                  <option value="30x2" data-i18n="lsfg30">30 x2 (60 FPS presented)</option>
+                  <option value="25x2" data-i18n="lsfg25">25 x2 (50 FPS presented)</option>
+                  <option value="20x2" data-i18n="lsfg20">20 x2 (40 FPS presented)</option>
+                </select>
+              </label>
+              <label><span data-i18n="lsfgQualLabel">LSFG quality</span>
+                <select id="lsfg-quality">
+                  <option value="performance" selected data-i18n="lsfgPerf">Performance</option>
+                  <option value="quality" data-i18n="lsfgQual">Quality</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </fieldset>
       </div>
-      <pre><span class="t-dir">/switch/fh1-nx/</span>
-  <span class="t-file">fh1nx.nro</span>             <span class="t-note"># release: base disc build</span>
-  <span class="t-file">fh1nx_v4.nro</span>          <span class="t-note"># release: optional TU4 build</span>
-  <span class="t-file">deko3d_glsl.bin</span>       <span class="t-note"># release: shaders</span>
-  <span class="t-file">fh1_shaders.nfsspv</span>    <span class="t-note"># release: shaders</span>
-  <span class="t-file">shadercache_dksh.bin</span>  <span class="t-note"># release: compiled Switch shaders</span>
-  <span class="t-file">fh1nx.toml</span>            <span class="t-note"># release: settings (replaced by this page's copy only with LSFG enabled)</span>
-  <span class="t-gen">game_root/</span>            <span class="t-note"># this page: base game files</span>
-  <span class="t-gen">title-update-v4/</span>      <span class="t-note"># this page: verified TU4 files (optional)</span>
-  <span class="t-gen">dlc/</span>                  <span class="t-note"># this page: unpacked DLC + headers (optional)</span>
-  <span class="t-gen">lsfg/Cache/</span>           <span class="t-note"># this page: LSFG shader cache from your Lossless.dll (optional)</span></pre>
-    </div>
 
-    <div class="callout-grid">
-      <div class="callout">
-        <p class="callout-title">Avoid album / applet mode</p>
-        <p>Applet mode does not provide enough memory to run FH1-nx. Always use Title Override or a 39-bit forwarder.</p>
+      <!-- Right Column: Sticky Output & Manifest Card -->
+      <aside class="output-panel action-panel" aria-label="Build output and manifest">
+        <div class="manifest-box">
+          <div class="manifest-header">
+            <span>/switch/fh1-nx/</span>
+            <span class="label" data-i18n="manifestOutput">Output</span>
+          </div>
+          <ul class="manifest-list">
+            <li>
+              <button type="button" class="manifest-row" data-target="game">
+                <span class="manifest-left">
+                  <span class="status-dot"></span>
+                  <span>game_root/</span>
+                </span>
+                <span class="manifest-state">—</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="manifest-row" data-target="tu4">
+                <span class="manifest-left">
+                  <span class="status-dot"></span>
+                  <span>title-update-v4/</span>
+                </span>
+                <span class="manifest-state">—</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="manifest-row" data-target="dlc">
+                <span class="manifest-left">
+                  <span class="status-dot"></span>
+                  <span>dlc/</span>
+                </span>
+                <span class="manifest-state">—</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="manifest-row" data-target="lsfg">
+                <span class="manifest-left">
+                  <span class="status-dot"></span>
+                  <span>lsfg/Cache/</span>
+                </span>
+                <span class="manifest-state">—</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <button type="button" id="start" disabled aria-describedby="action-hint">Create fh1-nx.zip</button>
+        <p id="action-hint" class="action-hint"></p>
+        <p class="stream-hint" data-i18n="streamHint">Keep this tab open while downloading. Works best in Chrome or Edge on desktop.</p>
+
+        <progress id="progress" max="1" value="0" hidden aria-label="Build progress"></progress>
+        <div class="status-line"><p id="status" aria-live="polite"></p><span id="percent"></span></div>
+        <button type="button" id="open-guide" class="secondary" hidden data-i18n="openGuide">Next: open the Switch Guide</button>
+        <div id="log" role="log" aria-live="polite"></div>
+        <button type="button" id="copy-log" class="secondary" hidden data-i18n="copyLog">Copy log</button>
+      </aside>
+    </div>
+  </div>
+
+  <!-- TAB 2: SWITCH GUIDE -->
+  <div id="panel-guide" role="tabpanel" aria-labelledby="tab-btn-guide" hidden>
+    <div class="guide-grid">
+      <div>
+        <ol class="steps-list">
+          <li>
+            <span class="idx">1</span>
+            <div data-i18n-html="step1">Download the latest <code>fh1-nx-vX.Y.Z.zip</code> from the <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">releases page</a> and extract it into <code>sdmc:/switch/</code>.</div>
+          </li>
+          <li>
+            <span class="idx">2</span>
+            <div data-i18n-html="step2">Extract your generated zip (<code>fh1-nx.zip</code> or <code>fh1-nx-addons.zip</code>) into <code>sdmc:/switch/</code> as well (this order matters only with LSFG enabled: this page's <code>fh1nx.toml</code> then wins).</div>
+          </li>
+          <li>
+            <span class="idx">3</span>
+            <div data-i18n-html="step3">Launch via <strong>Title Override</strong> (hold <code>R</code> while opening any installed game) or a forwarder configured with a <strong>39-bit address space</strong>.</div>
+          </li>
+        </ol>
+
+        <div class="callout-grid">
+          <div class="callout">
+            <p class="callout-title" data-i18n="callout1Title">Avoid album / applet mode</p>
+            <p data-i18n="callout1Body">Applet mode does not provide enough memory to run FH1-nx. Always use Title Override or a 39-bit forwarder.</p>
+          </div>
+          <div class="callout">
+            <p class="callout-title" data-i18n="callout2Title">Managing &amp; importing DLC</p>
+            <p data-i18n-html="callout2Body">Toggle packs in-game under <strong>Settings &rarr; DLC</strong>, or drop raw Xbox 360 STFS files into <code>sdmc:/switch/fh1-nx/dlc/import/</code> to unpack them automatically on launch.</p>
+          </div>
+        </div>
       </div>
-      <div class="callout info">
-        <p class="callout-title">Managing & importing DLC</p>
-        <p>Toggle packs in-game under <strong>Settings &rarr; DLC</strong>, or drop raw Xbox 360 STFS files into
-          <code>sdmc:/switch/fh1-nx/dlc/import/</code> to unpack them automatically on launch.</p>
+
+      <div class="tree-card">
+        <div class="tree-bar">
+          <span data-i18n="treeTitle">Expected SD card layout</span>
+          <button type="button" class="copy-btn" id="copy-path" data-i18n="copyPath">Copy /switch/fh1-nx/</button>
+        </div>
+        <div class="tree">
+          <div class="t-dir">/switch/fh1-nx/</div>
+          <p class="t-group" data-i18n="fromRelease">From the release zip</p>
+          <ul>
+            <li><span class="t-file">fh1nx.nro</span><span class="t-note">base disc build</span></li>
+            <li><span class="t-file">fh1nx_v4.nro</span><span class="t-note">optional TU4 build</span></li>
+            <li><span class="t-file">deko3d_glsl.bin</span><span class="t-note">shaders</span></li>
+            <li><span class="t-file">fh1_shaders.nfsspv</span><span class="t-note">shaders</span></li>
+            <li><span class="t-file">shadercache_dksh.bin</span><span class="t-note">compiled Switch shaders</span></li>
+            <li><span class="t-file">fh1nx.toml</span><span class="t-note">settings (replaced only with LSFG enabled)</span></li>
+          </ul>
+          <p class="t-group" data-i18n="fromPage">From this page</p>
+          <ul>
+            <li><span class="t-gen">game_root/</span><span class="t-note">base game files</span></li>
+            <li><span class="t-gen">title-update-v4/</span><span class="t-note">verified TU4 files (optional)</span></li>
+            <li><span class="t-gen">dlc/</span><span class="t-note">unpacked DLC + headers (optional)</span></li>
+            <li><span class="t-gen">lsfg/Cache/</span><span class="t-note">LSFG shader cache from Lossless.dll</span></li>
+          </ul>
+        </div>
       </div>
     </div>
-  </section>
+  </div>
 
   <footer>
-    <p>FH1-nx is an unofficial fan project, not affiliated with Microsoft, Playground Games, or Turn 10. Game, update, and DLC files come from your own copies.</p>
-    <p>Source: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)</p>
+    <p data-i18n="footerDisclaimer">FH1-nx is an unofficial fan project, not affiliated with Microsoft, Playground Games, or Turn 10. Game, update, and DLC files come from your own copies.</p>
+    <p data-i18n-html="footerSource">Source: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)</p>
   </footer>
 </main>
 
 <script type="module" src="app.js"></script>
 <script>
-  // Non-invasive UI enhancements (leaves app.js state and handlers untouched)
   (() => {
     const root = document.documentElement;
     const themeBtn = document.getElementById('theme-toggle');
     const themeLabel = document.getElementById('theme-label');
+    const langDropdown = document.getElementById('lang-dropdown');
+    const langTrigger = document.getElementById('lang-trigger');
+    const langMenu = document.getElementById('lang-menu');
+    const langCurrentFlag = document.getElementById('lang-current-flag');
+    const langCurrentLabel = document.getElementById('lang-current-label');
 
+    // Language metadata with crisp 3:2 inline SVG flags (works on Windows, macOS, Linux & mobile)
+    const LANGUAGES = [
+      {
+        code: 'en',
+        name: 'English',
+        flag: '<svg class="flag-icon" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#B22234"/><path d="M0 1.85h18M0 3.7h18M0 5.55h18M0 7.4h18M0 9.25h18M0 11.1h18" stroke="#FFF" stroke-width=".92"/><rect width="8" height="6.5" fill="#3C3B6E"/></svg>'
+      },
+      {
+        code: 'zh',
+        name: '简体中文',
+        flag: '<svg class="flag-icon" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#DE2910"/><polygon points="3.6,1.8 4.1,3.3 5.7,3.3 4.4,4.2 4.9,5.7 3.6,4.8 2.3,5.7 2.8,4.2 1.5,3.3 3.1,3.3" fill="#FFDE00"/><circle cx="7.2" cy="1.8" r=".45" fill="#FFDE00"/><circle cx="8.3" cy="3.1" r=".45" fill="#FFDE00"/><circle cx="8.3" cy="4.8" r=".45" fill="#FFDE00"/><circle cx="7.2" cy="6" r=".45" fill="#FFDE00"/></svg>'
+      },
+      {
+        code: 'ru',
+        name: 'Русский',
+        flag: '<svg class="flag-icon" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#FFF"/><rect y="4" width="18" height="4" fill="#0039A6"/><rect y="8" width="18" height="4" fill="#D52B1E"/></svg>'
+      },
+      {
+        code: 'es',
+        name: 'Español',
+        flag: '<svg class="flag-icon" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#AA151B"/><rect y="3" width="18" height="6" fill="#F1BF00"/></svg>'
+      },
+      {
+        code: 'pt',
+        name: 'Português',
+        flag: '<svg class="flag-icon" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#009B3A"/><polygon points="9,1.5 16.2,6 9,10.5 1.8,6" fill="#FFDF00"/><circle cx="9" cy="6" r="2.5" fill="#002776"/></svg>'
+      },
+      {
+        code: 'de',
+        name: 'Deutsch',
+        flag: '<svg class="flag-icon" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#111"/><rect y="4" width="18" height="4" fill="#DD0000"/><rect y="8" width="18" height="4" fill="#FFCE00"/></svg>'
+      },
+      {
+        code: 'ja',
+        name: '日本語',
+        flag: '<svg class="flag-icon" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#FFF"/><circle cx="9" cy="6" r="3.4" fill="#BC002D"/></svg>'
+      },
+      {
+        code: 'fr',
+        name: 'Français',
+        flag: '<svg class="flag-icon" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#002395"/><rect x="6" width="6" height="12" fill="#FFF"/><rect x="12" width="6" height="12" fill="#ED2939"/></svg>'
+      },
+      {
+        code: 'ko',
+        name: '한국어',
+        flag: '<svg class="flag-icon" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#FFF"/><circle cx="9" cy="6" r="2.8" fill="#CD2E3A"/><path d="M6.2 6a2.8 2.8 0 0 0 5.6 0 1.4 1.4 0 0 1-2.8 0 1.4 1.4 0 0 0-2.8 0z" fill="#0047A0"/><path d="M3 2.5l1.8 1.2M13.2 3.7L15 2.5M3 9.5l1.8-1.2M13.2 8.3L15 9.5" stroke="#111" stroke-width=".9"/></svg>'
+      },
+      {
+        code: 'pl',
+        name: 'Polski',
+        flag: '<svg class="flag-icon" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#FFF"/><rect y="6" width="18" height="6" fill="#DC143C"/></svg>'
+      },
+      {
+        code: 'vi',
+        name: 'Tiếng Việt',
+        flag: '<svg class="flag-icon" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#DA251D"/><polygon points="9,2.6 9.76,4.95 12.23,4.95 10.24,6.4 11,8.75 9,7.3 7,8.75 7.76,6.4 5.77,4.95 8.24,4.95" fill="#FFFF00"/></svg>'
+      }
+    ];
+
+    // Complete 11-language i18n dictionary
+    const I18N = {
+      en: {
+        chooseFile: "Choose a file",
+        chooseFiles: "Choose files",
+        chooseFolder: "Choose a folder",
+        orDrop: "or drag and drop here",
+        badgeCheck: "Check",
+        building: "Building…",
+        copyLog: "Copy log",
+        fromRelease: "From the release zip",
+        fromPage: "From this page",
+        warnFolderDrop: "That is a folder. Switch this card to folder mode, then drop it on the box.",
+        openGuide: "Next: open the Switch Guide",
+        files: "{n} file(s) selected · {size}",
+        warnIso: "This file is not an .iso. Check that you picked the disc image.",
+        warnXex: "No default.xex at the top of this folder. Pick the folder that contains default.xex and media.",
+        lsfgNeedsDll: "Frame generation is on, but there is no LSFG cache yet. Add Lossless.dll, or the game runs without it.",
+        lsfgIsOff: "The cache will be added, but frame generation is set to Off.",
+        lsfgPreparing: "Preparing the LSFG cache from {file} ({mode})…",
+        lsfgReady: "LSFG cache ready: {n} files ({size})",
+        lsfgNotDll: "That file is not Lossless.dll. Pick it from your Lossless Scaling folder.",
+        lsfgFailed: "LSFG preparation failed: {error}",
+        hintPick: "Add the base game, Title Update 4 or DLC to continue.",
+        hintLsfgOnly: "Lossless.dll alone is not enough. Also add the game, TU4 or DLC.",
+        working: "Working…",
+        waitingLsfg: "Waiting for the LSFG cache…",
+        lsfgSkipped: "LSFG cache was not prepared; building the zip without it.",
+        done: "Done. Extract the release zip, then {name}, into sdmc:/switch/.",
+        failed: "Something went wrong. See the log below.",
+        downloadStarted: "Download started: {name} ({size})",
+        noHelper: "The download helper is not running. Reload the page (F5) and try again.",
+        helperSilent: "The download helper did not answer. Reload the page (F5) and try again.",
+        appTitle: 'FH1-nx Installer',
+        appSub: 'Builds SD folders from your own copies · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">GitHub Releases</a>',
+        tabBuild: '1. Build Zip',
+        tabGuide: '2. Switch Guide',
+        themeLight: 'Light',
+        themeDark: 'Dark',
+        notice: '<strong>Official sources only:</strong> this page and <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx is free and never includes game files; paid or pre-bundled NSPs are unofficial repacks.',
+        badgeOptional: 'Optional',
+        badgeReady: 'Ready',
+        btnClear: 'Clear',
+        gameTitle: 'Base game',
+        gameDesc: 'USA or European retail disc (<code>MS-2505</code>) as an <code>.iso</code> or extracted folder containing <code>default.xex</code> and <code>media</code>. The Europe/Asia disc includes Russian voice acting.',
+        gameRadioIso: 'Disc image (.iso)',
+        gameRadioFolder: 'Extracted folder',
+        tu4Title: 'Title Update 4',
+        tu4Desc: 'Official Xbox 360 Title Update 4 (<code>4000D145</code>): raw STFS package, <code>.zip</code> archive, or extracted folder with <code>default.xexp</code>, <code>media.zip</code>, and facade patches. Required for <code>fh1nx_v4.nro</code> and the 1000 Club Expansion.',
+        tu4RadioFile: 'TU4 package / .zip file(s)',
+        tu4RadioFolder: 'Extracted TU4 folder',
+        dlcTitle: 'DLC packs',
+        dlcDesc: 'One or more Xbox 360 Marketplace STFS packages, <code>.zip</code> archives containing them, or an extracted <code>4D5309C9</code> folder. Verified and unpacked with exact <code>.header</code> metadata (known corrupt Rally dumps are automatically rejected).',
+        dlcRadioFiles: 'DLC STFS / .zip file(s)',
+        dlcRadioFolder: 'DLC folder',
+        lsfgTitle: 'LSFG frame generation',
+        lsfgDesc: '2x frame generation (30→60, 25→50, 20→40 presented FPS). Select your <code>Lossless.dll</code> to prepare FH1-nx\'s LSFG shader cache in your browser; the zip gets the cache. Without the cache, the game runs without frame generation. You can also change the mode in-game (<strong>Settings → Performance</strong>).',
+        lsfgModeLabel: 'Frame generation',
+        lsfgOff: 'Off',
+        lsfg30: '30 x2 (60 FPS presented)',
+        lsfg25: '25 x2 (50 FPS presented)',
+        lsfg20: '20 x2 (40 FPS presented)',
+        lsfgQualLabel: 'LSFG quality',
+        lsfgPerf: 'Performance',
+        lsfgQual: 'Quality',
+        lsfgDefaultStatus: 'No <code>Lossless.dll</code> selected. With frame generation on, the zip also gets <code>fh1nx.toml</code> with these settings: extract the release zip first, then this one.',
+        manifestOutput: 'Output',
+        createZip: 'Create fh1-nx.zip',
+        createAddons: 'Create fh1-nx-addons.zip',
+        streamHint: 'Keep this tab open while downloading. Works best in Chrome or Edge on desktop.',
+        step1: 'Download the latest <code>fh1-nx-vX.Y.Z.zip</code> from the <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">releases page</a> and extract it into <code>sdmc:/switch/</code>.',
+        step2: 'Extract your generated zip (<code>fh1-nx.zip</code> or <code>fh1-nx-addons.zip</code>) into <code>sdmc:/switch/</code> as well (this order matters only with LSFG enabled: this page\'s <code>fh1nx.toml</code> then wins).',
+        step3: 'Launch via <strong>Title Override</strong> (hold <code>R</code> while opening any installed game) or a forwarder configured with a <strong>39-bit address space</strong>.',
+        callout1Title: 'Avoid album / applet mode',
+        callout1Body: 'Applet mode does not provide enough memory to run FH1-nx. Always use Title Override or a 39-bit forwarder.',
+        callout2Title: 'Managing & importing DLC',
+        callout2Body: 'Toggle packs in-game under <strong>Settings → DLC</strong>, or drop raw Xbox 360 STFS files into <code>sdmc:/switch/fh1-nx/dlc/import/</code> to unpack them automatically on launch.',
+        treeTitle: 'Expected SD card layout',
+        copyPath: 'Copy /switch/fh1-nx/',
+        copied: 'Copied!',
+        footerDisclaimer: 'FH1-nx is an unofficial fan project, not affiliated with Microsoft, Playground Games, or Turn 10. Game, update, and DLC files come from your own copies.',
+        footerSource: 'Source: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
+      },
+      zh: {
+        chooseFile: "选择文件",
+        chooseFiles: "选择文件（可多选）",
+        chooseFolder: "选择文件夹",
+        orDrop: "或拖放到此处",
+        badgeCheck: "请检查",
+        building: "正在生成…",
+        copyLog: "复制日志",
+        fromRelease: "来自发行版压缩包",
+        fromPage: "来自本页面",
+        warnFolderDrop: "这是一个文件夹。请将此卡片切换到文件夹模式，再拖放到选择框上。",
+        openGuide: "下一步：打开 Switch 指南",
+        files: "已选择 {n} 个文件 · {size}",
+        warnIso: "该文件不是 .iso，请确认选择的是光盘镜像。",
+        warnXex: "此文件夹顶层没有 default.xex。请选择包含 default.xex 和 media 的文件夹。",
+        lsfgNeedsDll: "已开启帧生成，但还没有 LSFG 缓存。请添加 Lossless.dll，否则游戏不会启用帧生成。",
+        lsfgIsOff: "缓存会被打包，但帧生成当前为关闭。",
+        lsfgPreparing: "正在用 {file} 生成 LSFG 缓存（{mode}）…",
+        lsfgReady: "LSFG 缓存就绪：{n} 个文件（{size}）",
+        lsfgNotDll: "这不是 Lossless.dll。请从 Lossless Scaling 文件夹中选择。",
+        lsfgFailed: "LSFG 生成失败：{error}",
+        hintPick: "请添加游戏本体、Title Update 4 或 DLC 以继续。",
+        hintLsfgOnly: "仅有 Lossless.dll 不够，还需添加游戏、TU4 或 DLC。",
+        working: "处理中…",
+        waitingLsfg: "正在等待 LSFG 缓存…",
+        lsfgSkipped: "LSFG 缓存未生成，将在不含缓存的情况下打包。",
+        done: "完成。请先解压发行版压缩包，再将 {name} 解压到 sdmc:/switch/。",
+        failed: "出错了，请查看下方日志。",
+        downloadStarted: "开始下载：{name}（{size}）",
+        noHelper: "下载助手未运行。请刷新页面（F5）后重试。",
+        helperSilent: "下载助手无响应。请刷新页面（F5）后重试。",
+        appTitle: 'FH1-nx 安装器',
+        appSub: '使用你自己的正版备份构建 SD 卡文件夹 · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">GitHub Releases</a>',
+        tabBuild: '1. 生成压缩包',
+        tabGuide: '2. Switch 指南',
+        themeLight: '浅色',
+        themeDark: '深色',
+        notice: '<strong>仅限官方渠道：</strong>本页面与 <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>。FH1-nx 完全免费且不包含游戏文件；付费或内置游戏的 NSP 均为非官方打包。',
+        badgeOptional: '可选',
+        badgeReady: '就绪',
+        btnClear: '清除',
+        gameTitle: '游戏本体',
+        gameDesc: '美版或欧版零售光盘 (<code>MS-2505</code>) 的 <code>.iso</code> 镜像，或包含 <code>default.xex</code> 和 <code>media</code> 的解压文件夹。欧/亚版包含俄语配音。',
+        gameRadioIso: '光盘镜像 (.iso)',
+        gameRadioFolder: '已解压文件夹',
+        tu4Title: 'Title Update 4 更新',
+        tu4Desc: '官方 Xbox 360 Title Update 4 (<code>4000D145</code>)：原始 STFS 包、<code>.zip</code> 压缩包或包含 <code>default.xexp</code> 与 <code>media.zip</code> 的解压文件夹。运行 <code>fh1nx_v4.nro</code> 和 1000 Club 扩展包所需。',
+        tu4RadioFile: 'TU4 包 / .zip 文件',
+        tu4RadioFolder: '已解压 TU4 文件夹',
+        dlcTitle: 'DLC 扩展包',
+        dlcDesc: '一个或多个 Xbox 360 商店 STFS 包、包含它们的 <code>.zip</code>，或已解压的 <code>4D5309C9</code> 文件夹。将校验并解包精确的 <code>.header</code> 元数据（自动拒绝已知损坏的拉力赛转储）。',
+        dlcRadioFiles: 'DLC STFS / .zip 文件',
+        dlcRadioFolder: 'DLC 文件夹',
+        lsfgTitle: 'LSFG 帧生成',
+        lsfgDesc: '2 倍帧生成（30→60、25→50、20→40 呈现帧率）。选择你的 <code>Lossless.dll</code> 在浏览器中生成 FH1-nx 所需的 LSFG 着色器缓存并打包。无缓存时游戏将关闭帧生成。也可在游戏内 <strong>Settings → Performance</strong> 切换。',
+        lsfgModeLabel: '帧生成模式',
+        lsfgOff: '关闭',
+        lsfg30: '30 x2 (呈现 60 FPS)',
+        lsfg25: '25 x2 (呈现 50 FPS)',
+        lsfg20: '20 x2 (呈现 40 FPS)',
+        lsfgQualLabel: 'LSFG 画质',
+        lsfgPerf: '性能',
+        lsfgQual: '画质',
+        lsfgDefaultStatus: '未选择 <code>Lossless.dll</code>。开启帧生成后，压缩包还会包含带有这些设置的 <code>fh1nx.toml</code>：请先解压发行版压缩包，再解压本包。',
+        manifestOutput: '输出清单',
+        createZip: '生成 fh1-nx.zip',
+        createAddons: '生成 fh1-nx-addons.zip',
+        streamHint: '下载期间请保持此标签页打开。建议在桌面端 Chrome 或 Edge 中使用。',
+        step1: '从 <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Releases 页面</a> 下载最新的 <code>fh1-nx-vX.Y.Z.zip</code> 并解压到 <code>sdmc:/switch/</code>。',
+        step2: '将生成的压缩包（<code>fh1-nx.zip</code> 或 <code>fh1-nx-addons.zip</code>）同样解压到 <code>sdmc:/switch/</code>（仅在启用 LSFG 时顺序重要，以确保覆盖 <code>fh1nx.toml</code>）。',
+        step3: '通过 <strong>Title Override</strong>（按住 <code>R</code> 打开任意已安装游戏）或配置了 <strong>39-bit 地址空间</strong> 的桌面快捷方式启动。',
+        callout1Title: '避免使用相册 / Applet 模式',
+        callout1Body: 'Applet 模式内存不足以运行 FH1-nx。请务必使用 Title Override 或 39-bit 快捷方式。',
+        callout2Title: '管理与导入 DLC',
+        callout2Body: '可在游戏内 <strong>Settings → DLC</strong> 开关扩展包，或将原始 STFS 文件放入 <code>sdmc:/switch/fh1-nx/dlc/import/</code> 在启动时自动解包。',
+        treeTitle: '预期 SD 卡目录结构',
+        copyPath: '复制 /switch/fh1-nx/',
+        copied: '已复制！',
+        footerDisclaimer: 'FH1-nx 是非官方粉丝项目，与 Microsoft、Playground Games 或 Turn 10 无关。游戏、更新和 DLC 文件均来自你自己的正版备份。',
+        footerSource: '源码：<a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
+      },
+      ru: {
+        chooseFile: "Выбрать файл",
+        chooseFiles: "Выбрать файлы",
+        chooseFolder: "Выбрать папку",
+        orDrop: "или перетащите сюда",
+        badgeCheck: "Проверьте",
+        building: "Сборка…",
+        copyLog: "Копировать журнал",
+        fromRelease: "Из архива релиза",
+        fromPage: "С этой страницы",
+        warnFolderDrop: "Это папка. Переключите карточку в режим папки и перетащите её в поле.",
+        openGuide: "Далее: открыть гайд для Switch",
+        files: "Выбрано файлов: {n} · {size}",
+        warnIso: "Это не файл .iso. Проверьте, что выбран образ диска.",
+        warnXex: "В корне папки нет default.xex. Выберите папку, где лежат default.xex и media.",
+        lsfgNeedsDll: "Генерация кадров включена, но кэша LSFG нет. Добавьте Lossless.dll, иначе она не заработает.",
+        lsfgIsOff: "Кэш будет добавлен, но генерация кадров выключена.",
+        lsfgPreparing: "Подготовка кэша LSFG из {file} ({mode})…",
+        lsfgReady: "Кэш LSFG готов: файлов {n} ({size})",
+        lsfgNotDll: "Это не Lossless.dll. Выберите его в папке Lossless Scaling.",
+        lsfgFailed: "Не удалось подготовить LSFG: {error}",
+        hintPick: "Добавьте игру, Title Update 4 или DLC.",
+        hintLsfgOnly: "Одного Lossless.dll мало. Добавьте игру, TU4 или DLC.",
+        working: "Обработка…",
+        waitingLsfg: "Ожидание кэша LSFG…",
+        lsfgSkipped: "Кэш LSFG не готов; архив будет собран без него.",
+        done: "Готово. Распакуйте в sdmc:/switch/ сначала релиз, затем {name}.",
+        failed: "Что-то пошло не так. Смотрите журнал ниже.",
+        downloadStarted: "Загрузка началась: {name} ({size})",
+        noHelper: "Помощник загрузки не запущен. Обновите страницу (F5).",
+        helperSilent: "Помощник загрузки не отвечает. Обновите страницу (F5).",
+        appTitle: 'Установщик FH1-nx',
+        appSub: 'Собирает папки для SD из ваших копий · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Релизы GitHub</a>',
+        tabBuild: '1. Сборка Zip',
+        tabGuide: '2. Гайд для Switch',
+        themeLight: 'Светлая',
+        themeDark: 'Тёмная',
+        notice: '<strong>Только официальные источники:</strong> эта страница и <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx бесплатен и не содержит файлов игры; платные или готовые NSP — неофициальные репаки.',
+        badgeOptional: 'Опционально',
+        badgeReady: 'Готово',
+        btnClear: 'Очистить',
+        gameTitle: 'Базовая игра',
+        gameDesc: 'Лицензионный диск USA или Europe (<code>MS-2505</code>) в виде <code>.iso</code> или распакованной папки с <code>default.xex</code> и <code>media</code>. Диск Europe/Asia включает русскую озвучку.',
+        gameRadioIso: 'Образ диска (.iso)',
+        gameRadioFolder: 'Распакованная папка',
+        tu4Title: 'Title Update 4',
+        tu4Desc: 'Официальное обновление Xbox 360 TU4 (<code>4000D145</code>): STFS-пакет, архив <code>.zip</code> или папка с <code>default.xexp</code> и <code>media.zip</code>. Требуется для <code>fh1nx_v4.nro</code> и 1000 Club Expansion.',
+        tu4RadioFile: 'Пакет TU4 / .zip',
+        tu4RadioFolder: 'Папка TU4',
+        dlcTitle: 'Пакеты DLC',
+        dlcDesc: 'Один или несколько STFS-пакетов Xbox 360 Marketplace, <code>.zip</code> или папка <code>4D5309C9</code>. Проверяются и распаковываются с точными метаданными <code>.header</code> (битые дампы Rally отклоняются).',
+        dlcRadioFiles: 'Файлы DLC STFS / .zip',
+        dlcRadioFolder: 'Папка DLC',
+        lsfgTitle: 'Генерация кадров LSFG',
+        lsfgDesc: '2x генерация кадров (30→60, 25→50, 20→40 FPS). Выберите ваш <code>Lossless.dll</code> для сборки кэша шейдеров LSFG прямо в браузере. Режим также можно менять в игре (<strong>Settings → Performance</strong>).',
+        lsfgModeLabel: 'Генерация кадров',
+        lsfgOff: 'Выкл',
+        lsfg30: '30 x2 (60 FPS)',
+        lsfg25: '25 x2 (50 FPS)',
+        lsfg20: '20 x2 (40 FPS)',
+        lsfgQualLabel: 'Качество LSFG',
+        lsfgPerf: 'Производительность',
+        lsfgQual: 'Качество',
+        lsfgDefaultStatus: 'Файл <code>Lossless.dll</code> не выбран. При включённой генерации кадров в архив добавится <code>fh1nx.toml</code>: сначала распакуйте релиз, затем этот архив.',
+        manifestOutput: 'Вывод',
+        createZip: 'Создать fh1-nx.zip',
+        createAddons: 'Создать fh1-nx-addons.zip',
+        streamHint: 'Не закрывайте вкладку во время загрузки. Лучше всего работает в Chrome или Edge на ПК.',
+        step1: 'Скачайте последний <code>fh1-nx-vX.Y.Z.zip</code> со <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">страницы релизов</a> и распакуйте в <code>sdmc:/switch/</code>.',
+        step2: 'Распакуйте созданный архив (<code>fh1-nx.zip</code> или <code>fh1-nx-addons.zip</code>) также в <code>sdmc:/switch/</code> (порядок важен только с LSFG, чтобы применился <code>fh1nx.toml</code>).',
+        step3: 'Запускайте через <strong>Title Override</strong> (удерживайте <code>R</code> при запуске любой игры) или форвардер с <strong>39-битным адресным пространством</strong>.',
+        callout1Title: 'Избегайте режима альбома / апплета',
+        callout1Body: 'В режиме апплета недостаточно памяти для FH1-nx. Всегда используйте Title Override или 39-битный форвардер.',
+        callout2Title: 'Управление и импорт DLC',
+        callout2Body: 'Переключайте пакеты в игре в <strong>Settings → DLC</strong> или копируйте STFS-файлы в <code>sdmc:/switch/fh1-nx/dlc/import/</code> для авто-распаковки.',
+        treeTitle: 'Структура на SD-карте',
+        copyPath: 'Копировать /switch/fh1-nx/',
+        copied: 'Скопировано!',
+        footerDisclaimer: 'FH1-nx — неофициальный фанатский проект, не связанный с Microsoft, Playground Games или Turn 10. Файлы игры, обновлений и DLC берутся из ваших копий.',
+        footerSource: 'Исходный код: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
+      },
+      es: {
+        chooseFile: "Elegir archivo",
+        chooseFiles: "Elegir archivos",
+        chooseFolder: "Elegir carpeta",
+        orDrop: "o arrástralo aquí",
+        badgeCheck: "Revisar",
+        building: "Creando…",
+        copyLog: "Copiar registro",
+        fromRelease: "Del zip de la release",
+        fromPage: "De esta página",
+        warnFolderDrop: "Eso es una carpeta. Cambia la tarjeta al modo carpeta y suéltala en el recuadro.",
+        openGuide: "Siguiente: abrir la Guía Switch",
+        files: "{n} archivo(s) · {size}",
+        warnIso: "Este archivo no es .iso. Comprueba que elegiste la imagen de disco.",
+        warnXex: "No hay default.xex en la raíz. Elige la carpeta que contiene default.xex y media.",
+        lsfgNeedsDll: "La generación está activada pero falta la caché LSFG. Añade Lossless.dll o no funcionará.",
+        lsfgIsOff: "La caché se incluirá, pero la generación está desactivada.",
+        lsfgPreparing: "Preparando la caché LSFG desde {file} ({mode})…",
+        lsfgReady: "Caché LSFG lista: {n} archivos ({size})",
+        lsfgNotDll: "Ese archivo no es Lossless.dll. Búscalo en la carpeta de Lossless Scaling.",
+        lsfgFailed: "Error al preparar LSFG: {error}",
+        hintPick: "Añade el juego, Title Update 4 o DLC para continuar.",
+        hintLsfgOnly: "Lossless.dll no basta. Añade también el juego, TU4 o DLC.",
+        working: "Procesando…",
+        waitingLsfg: "Esperando la caché LSFG…",
+        lsfgSkipped: "No se preparó la caché LSFG; el zip se crea sin ella.",
+        done: "Listo. Extrae en sdmc:/switch/ el zip de la release y luego {name}.",
+        failed: "Algo salió mal. Revisa el registro.",
+        downloadStarted: "Descarga iniciada: {name} ({size})",
+        noHelper: "El asistente de descarga no está activo. Recarga (F5).",
+        helperSilent: "El asistente de descarga no respondió. Recarga (F5).",
+        appTitle: 'Instalador FH1-nx',
+        appSub: 'Crea carpetas para SD desde tus copias · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Lanzamientos en GitHub</a>',
+        tabBuild: '1. Crear Zip',
+        tabGuide: '2. Guía Switch',
+        themeLight: 'Claro',
+        themeDark: 'Oscuro',
+        notice: '<strong>Solo fuentes oficiales:</strong> esta página y <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx es gratis y nunca incluye archivos del juego; los NSP de pago o preempaquetados no son oficiales.',
+        badgeOptional: 'Opcional',
+        badgeReady: 'Listo',
+        btnClear: 'Limpiar',
+        gameTitle: 'Juego base',
+        gameDesc: 'Disco comercial USA o Europa (<code>MS-2505</code>) como <code>.iso</code> o carpeta extraída con <code>default.xex</code> y <code>media</code>. El disco de Europa/Asia incluye voces en ruso.',
+        gameRadioIso: 'Imagen de disco (.iso)',
+        gameRadioFolder: 'Carpeta extraída',
+        tu4Title: 'Title Update 4',
+        tu4Desc: 'Actualización oficial de Xbox 360 TU4 (<code>4000D145</code>): paquete STFS, archivo <code>.zip</code> o carpeta con <code>default.xexp</code> y <code>media.zip</code>. Necesaria para <code>fh1nx_v4.nro</code> y 1000 Club Expansion.',
+        tu4RadioFile: 'Paquete TU4 / .zip',
+        tu4RadioFolder: 'Carpeta TU4 extraída',
+        dlcTitle: 'Paquetes DLC',
+        dlcDesc: 'Uno o más paquetes STFS de Xbox 360 Marketplace, archivos <code>.zip</code> o carpeta <code>4D5309C9</code>. Verificados y extraídos con metadatos <code>.header</code> (se rechazan volcados corruptos de Rally).',
+        dlcRadioFiles: 'Archivos DLC STFS / .zip',
+        dlcRadioFolder: 'Carpeta DLC',
+        lsfgTitle: 'Generación de fotogramas LSFG',
+        lsfgDesc: 'Generación 2x (30→60, 25→50, 20→40 FPS). Selecciona tu <code>Lossless.dll</code> para preparar la caché de shaders LSFG en tu navegador. También ajustable en el juego (<strong>Settings → Performance</strong>).',
+        lsfgModeLabel: 'Generación de fotogramas',
+        lsfgOff: 'Desactivado',
+        lsfg30: '30 x2 (60 FPS)',
+        lsfg25: '25 x2 (50 FPS)',
+        lsfg20: '20 x2 (40 FPS)',
+        lsfgQualLabel: 'Calidad LSFG',
+        lsfgPerf: 'Rendimiento',
+        lsfgQual: 'Calidad',
+        lsfgDefaultStatus: 'Sin <code>Lossless.dll</code> seleccionado. Al activarlo, el zip incluye <code>fh1nx.toml</code>: extrae primero el zip de la release y luego este.',
+        manifestOutput: 'Salida',
+        createZip: 'Crear fh1-nx.zip',
+        createAddons: 'Crear fh1-nx-addons.zip',
+        streamHint: 'Mantén esta pestaña abierta durante la descarga. Funciona mejor en Chrome o Edge de escritorio.',
+        step1: 'Descarga el último <code>fh1-nx-vX.Y.Z.zip</code> desde la <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">página de lanzamientos</a> y extráelo en <code>sdmc:/switch/</code>.',
+        step2: 'Extrae también tu zip generado (<code>fh1-nx.zip</code> o <code>fh1-nx-addons.zip</code>) en <code>sdmc:/switch/</code> (el orden solo importa con LSFG activado para que prevalezca <code>fh1nx.toml</code>).',
+        step3: 'Inicia mediante <strong>Title Override</strong> (mantén <code>R</code> al abrir cualquier juego instalado) o un forwarder con <strong>espacio de direcciones de 39 bits</strong>.',
+        callout1Title: 'Evita el modo álbum / applet',
+        callout1Body: 'El modo applet no tiene suficiente memoria para FH1-nx. Usa siempre Title Override o un forwarder de 39 bits.',
+        callout2Title: 'Gestionar e importar DLC',
+        callout2Body: 'Activa paquetes en <strong>Settings → DLC</strong> o copia archivos STFS en <code>sdmc:/switch/fh1-nx/dlc/import/</code> para descomprimirlos al iniciar.',
+        treeTitle: 'Estructura esperada en la SD',
+        copyPath: 'Copiar /switch/fh1-nx/',
+        copied: '¡Copiado!',
+        footerDisclaimer: 'FH1-nx es un proyecto fan no oficial, no afiliado a Microsoft, Playground Games ni Turn 10. Los archivos provienen de tus propias copias.',
+        footerSource: 'Código fuente: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
+      },
+      pt: {
+        chooseFile: "Escolher arquivo",
+        chooseFiles: "Escolher arquivos",
+        chooseFolder: "Escolher pasta",
+        orDrop: "ou arraste para cá",
+        badgeCheck: "Verificar",
+        building: "Criando…",
+        copyLog: "Copiar log",
+        fromRelease: "Do zip da release",
+        fromPage: "Desta página",
+        warnFolderDrop: "Isso é uma pasta. Mude o cartão para o modo pasta e solte-a na caixa.",
+        openGuide: "Próximo: abrir o Guia Switch",
+        files: "{n} arquivo(s) · {size}",
+        warnIso: "Este arquivo não é .iso. Confira se escolheu a imagem do disco.",
+        warnXex: "Não há default.xex na raiz. Escolha a pasta que contém default.xex e media.",
+        lsfgNeedsDll: "A geração está ligada, mas falta o cache LSFG. Adicione Lossless.dll ou ela não funcionará.",
+        lsfgIsOff: "O cache será incluído, mas a geração está desligada.",
+        lsfgPreparing: "Preparando o cache LSFG de {file} ({mode})…",
+        lsfgReady: "Cache LSFG pronto: {n} arquivos ({size})",
+        lsfgNotDll: "Esse arquivo não é Lossless.dll. Pegue-o na pasta do Lossless Scaling.",
+        lsfgFailed: "Falha ao preparar LSFG: {error}",
+        hintPick: "Adicione o jogo, Title Update 4 ou DLC para continuar.",
+        hintLsfgOnly: "Só o Lossless.dll não basta. Adicione o jogo, TU4 ou DLC.",
+        working: "Processando…",
+        waitingLsfg: "Aguardando o cache LSFG…",
+        lsfgSkipped: "Cache LSFG não preparado; criando o zip sem ele.",
+        done: "Pronto. Extraia em sdmc:/switch/ o zip da release e depois {name}.",
+        failed: "Algo deu errado. Veja o log abaixo.",
+        downloadStarted: "Download iniciado: {name} ({size})",
+        noHelper: "O auxiliar de download não está ativo. Recarregue (F5).",
+        helperSilent: "O auxiliar de download não respondeu. Recarregue (F5).",
+        appTitle: 'Instalador FH1-nx',
+        appSub: 'Cria pastas do SD a partir das suas cópias · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Lançamentos GitHub</a>',
+        tabBuild: '1. Criar Zip',
+        tabGuide: '2. Guia Switch',
+        themeLight: 'Claro',
+        themeDark: 'Escuro',
+        notice: '<strong>Apenas fontes oficiais:</strong> esta página e <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. O FH1-nx é gratuito e nunca inclui arquivos do jogo; NSPs pagos ou pré-empacotados não são oficiais.',
+        badgeOptional: 'Opcional',
+        badgeReady: 'Pronto',
+        btnClear: 'Limpar',
+        gameTitle: 'Jogo base',
+        gameDesc: 'Disco comercial EUA ou Europa (<code>MS-2505</code>) em <code>.iso</code> ou pasta extraída contendo <code>default.xex</code> e <code>media</code>. O disco Europa/Ásia inclui dublagem em russo.',
+        gameRadioIso: 'Imagem de disco (.iso)',
+        gameRadioFolder: 'Pasta extraída',
+        tu4Title: 'Title Update 4',
+        tu4Desc: 'Atualização oficial Xbox 360 TU4 (<code>4000D145</code>): pacote STFS, arquivo <code>.zip</code> ou pasta com <code>default.xexp</code> e <code>media.zip</code>. Necessária para <code>fh1nx_v4.nro</code> e 1000 Club Expansion.',
+        tu4RadioFile: 'Pacote TU4 / .zip',
+        tu4RadioFolder: 'Pasta TU4 extraída',
+        dlcTitle: 'Pacotes de DLC',
+        dlcDesc: 'Um ou mais pacotes STFS da Xbox 360 Marketplace, <code>.zip</code> ou pasta <code>4D5309C9</code>. Verificados e extraídos com metadados <code>.header</code> (dumps corrompidos do Rally são rejeitados).',
+        dlcRadioFiles: 'Arquivos DLC STFS / .zip',
+        dlcRadioFolder: 'Pasta de DLC',
+        lsfgTitle: 'Geração de quadros LSFG',
+        lsfgDesc: 'Geração 2x (30→60, 25→50, 20→40 FPS). Selecione seu <code>Lossless.dll</code> para gerar o cache de shaders LSFG no navegador. Também configurável no jogo (<strong>Settings → Performance</strong>).',
+        lsfgModeLabel: 'Geração de quadros',
+        lsfgOff: 'Desligado',
+        lsfg30: '30 x2 (60 FPS)',
+        lsfg25: '25 x2 (50 FPS)',
+        lsfg20: '20 x2 (40 FPS)',
+        lsfgQualLabel: 'Qualidade LSFG',
+        lsfgPerf: 'Desempenho',
+        lsfgQual: 'Qualidade',
+        lsfgDefaultStatus: 'Nenhum <code>Lossless.dll</code> selecionado. Com a opção ativada, o zip inclui <code>fh1nx.toml</code>: extraia primeiro o zip da release e depois este.',
+        manifestOutput: 'Saída',
+        createZip: 'Criar fh1-nx.zip',
+        createAddons: 'Criar fh1-nx-addons.zip',
+        streamHint: 'Mantenha esta aba aberta durante o download. Funciona melhor no Chrome ou Edge no desktop.',
+        step1: 'Baixe o <code>fh1-nx-vX.Y.Z.zip</code> mais recente na <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">página de lançamentos</a> e extraia em <code>sdmc:/switch/</code>.',
+        step2: 'Extraia também o zip gerado (<code>fh1-nx.zip</code> ou <code>fh1-nx-addons.zip</code>) em <code>sdmc:/switch/</code> (a ordem só importa com LSFG ativado para manter o <code>fh1nx.toml</code>).',
+        step3: 'Inicie via <strong>Title Override</strong> (segure <code>R</code> ao abrir qualquer jogo instalado) ou um forwarder com <strong>espaço de endereço de 39 bits</strong>.',
+        callout1Title: 'Evite o modo álbum / applet',
+        callout1Body: 'O modo applet não tem memória suficiente para o FH1-nx. Use sempre Title Override ou um forwarder de 39 bits.',
+        callout2Title: 'Gerenciar e importar DLC',
+        callout2Body: 'Ative pacotes em <strong>Settings → DLC</strong> ou coloque arquivos STFS em <code>sdmc:/switch/fh1-nx/dlc/import/</code> para extrair ao iniciar.',
+        treeTitle: 'Estrutura esperada no cartão SD',
+        copyPath: 'Copiar /switch/fh1-nx/',
+        copied: 'Copiado!',
+        footerDisclaimer: 'FH1-nx é um projeto de fãs não oficial, sem afiliação com Microsoft, Playground Games ou Turn 10. Os arquivos vêm das suas próprias cópias.',
+        footerSource: 'Código-fonte: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
+      },
+      de: {
+        chooseFile: "Datei wählen",
+        chooseFiles: "Dateien wählen",
+        chooseFolder: "Ordner wählen",
+        orDrop: "oder hierher ziehen",
+        badgeCheck: "Prüfen",
+        building: "Wird erstellt…",
+        copyLog: "Protokoll kopieren",
+        fromRelease: "Aus dem Release-Zip",
+        fromPage: "Von dieser Seite",
+        warnFolderDrop: "Das ist ein Ordner. Karte auf Ordnermodus stellen und ihn auf das Feld ziehen.",
+        openGuide: "Weiter: Switch-Anleitung öffnen",
+        files: "{n} Datei(en) · {size}",
+        warnIso: "Das ist keine .iso-Datei. Bitte das Disc-Image prüfen.",
+        warnXex: "Keine default.xex im Ordner. Wähle den Ordner mit default.xex und media.",
+        lsfgNeedsDll: "Frame Generation ist an, aber der LSFG-Cache fehlt. Lossless.dll hinzufügen, sonst läuft es ohne.",
+        lsfgIsOff: "Der Cache wird hinzugefügt, Frame Generation steht aber auf Aus.",
+        lsfgPreparing: "LSFG-Cache wird aus {file} erstellt ({mode})…",
+        lsfgReady: "LSFG-Cache bereit: {n} Dateien ({size})",
+        lsfgNotDll: "Das ist nicht Lossless.dll. Wähle sie aus dem Lossless-Scaling-Ordner.",
+        lsfgFailed: "LSFG fehlgeschlagen: {error}",
+        hintPick: "Füge Spiel, Title Update 4 oder DLC hinzu.",
+        hintLsfgOnly: "Lossless.dll allein reicht nicht. Füge Spiel, TU4 oder DLC hinzu.",
+        working: "Wird verarbeitet…",
+        waitingLsfg: "Warte auf den LSFG-Cache…",
+        lsfgSkipped: "LSFG-Cache fehlt; Zip wird ohne ihn erstellt.",
+        done: "Fertig. Erst das Release-Zip, dann {name} nach sdmc:/switch/ entpacken.",
+        failed: "Etwas ist schiefgelaufen. Siehe Protokoll.",
+        downloadStarted: "Download gestartet: {name} ({size})",
+        noHelper: "Der Download-Helfer läuft nicht. Seite neu laden (F5).",
+        helperSilent: "Der Download-Helfer antwortet nicht. Seite neu laden (F5).",
+        appTitle: 'FH1-nx Installer',
+        appSub: 'Erstellt SD-Ordner aus eigenen Kopien · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">GitHub Releases</a>',
+        tabBuild: '1. Zip erstellen',
+        tabGuide: '2. Switch-Anleitung',
+        themeLight: 'Hell',
+        themeDark: 'Dunkel',
+        notice: '<strong>Nur offizielle Quellen:</strong> diese Seite und <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx ist kostenlos und enthält nie Spieldateien; bezahlte oder gebündelte NSPs sind inoffiziell.',
+        badgeOptional: 'Optional',
+        badgeReady: 'Bereit',
+        btnClear: 'Leeren',
+        gameTitle: 'Basisspiel',
+        gameDesc: 'USA- oder Europa-Disc (<code>MS-2505</code>) als <code>.iso</code> oder entpackter Ordner mit <code>default.xex</code> und <code>media</code>. Die Europa/Asien-Disc enthält russische Sprachausgabe.',
+        gameRadioIso: 'Disc-Image (.iso)',
+        gameRadioFolder: 'Entpackter Ordner',
+        tu4Title: 'Title Update 4',
+        tu4Desc: 'Offizielles Xbox-360-TU4 (<code>4000D145</code>): STFS-Paket, <code>.zip</code> oder Ordner mit <code>default.xexp</code> und <code>media.zip</code>. Erforderlich für <code>fh1nx_v4.nro</code> und 1000 Club Expansion.',
+        tu4RadioFile: 'TU4-Paket / .zip',
+        tu4RadioFolder: 'Entpackter TU4-Ordner',
+        dlcTitle: 'DLC-Pakete',
+        dlcDesc: 'Ein oder mehrere Xbox-360-STFS-Pakete, <code>.zip</code>-Archive oder ein <code>4D5309C9</code>-Ordner. Wird mit exakten <code>.header</code>-Metadaten geprüft (defekte Rally-Dumps werden abgelehnt).',
+        dlcRadioFiles: 'DLC STFS / .zip',
+        dlcRadioFolder: 'DLC-Ordner',
+        lsfgTitle: 'LSFG Frame Generation',
+        lsfgDesc: '2x Frame Generation (30→60, 25→50, 20→40 FPS). Wähle deine <code>Lossless.dll</code>, um den LSFG-Shader-Cache im Browser zu erstellen. Auch im Spiel unter <strong>Settings → Performance</strong> änderbar.',
+        lsfgModeLabel: 'Frame Generation',
+        lsfgOff: 'Aus',
+        lsfg30: '30 x2 (60 FPS)',
+        lsfg25: '25 x2 (50 FPS)',
+        lsfg20: '20 x2 (40 FPS)',
+        lsfgQualLabel: 'LSFG-Qualität',
+        lsfgPerf: 'Leistung',
+        lsfgQual: 'Qualität',
+        lsfgDefaultStatus: 'Keine <code>Lossless.dll</code> gewählt. Bei aktiver Option enthält das Zip auch <code>fh1nx.toml</code>: erst das Release-Zip entpacken, dann dieses.',
+        manifestOutput: 'Ausgabe',
+        createZip: 'fh1-nx.zip erstellen',
+        createAddons: 'fh1-nx-addons.zip erstellen',
+        streamHint: 'Tab während des Downloads geöffnet lassen. Funktioniert am besten in Chrome oder Edge auf dem Desktop.',
+        step1: 'Lade die neueste <code>fh1-nx-vX.Y.Z.zip</code> von der <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Releases-Seite</a> herunter und entpacke sie nach <code>sdmc:/switch/</code>.',
+        step2: 'Entpacke auch dein erstelltes Zip (<code>fh1-nx.zip</code> oder <code>fh1-nx-addons.zip</code>) nach <code>sdmc:/switch/</code> (Reihenfolge nur bei aktivem LSFG wichtig für <code>fh1nx.toml</code>).',
+        step3: 'Starte per <strong>Title Override</strong> (<code>R</code> beim Öffnen eines Spiels halten) oder über einen Forwarder mit <strong>39-Bit-Adressraum</strong>.',
+        callout1Title: 'Album- / Applet-Modus vermeiden',
+        callout1Body: 'Der Applet-Modus bietet nicht genug Speicher für FH1-nx. Immer Title Override oder einen 39-Bit-Forwarder nutzen.',
+        callout2Title: 'DLC verwalten & importieren',
+        callout2Body: 'Pakete im Spiel unter <strong>Settings → DLC</strong> umschalten oder STFS-Dateien nach <code>sdmc:/switch/fh1-nx/dlc/import/</code> kopieren.',
+        treeTitle: 'Erwartete SD-Kartenstruktur',
+        copyPath: '/switch/fh1-nx/ kopieren',
+        copied: 'Kopiert!',
+        footerDisclaimer: 'FH1-nx ist ein inoffizielles Fan-Projekt ohne Verbindung zu Microsoft, Playground Games oder Turn 10. Dateien stammen aus eigenen Kopien.',
+        footerSource: 'Quellcode: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
+      },
+      ja: {
+        chooseFile: "ファイルを選択",
+        chooseFiles: "ファイルを選択（複数可）",
+        chooseFolder: "フォルダを選択",
+        orDrop: "またはここにドラッグ＆ドロップ",
+        badgeCheck: "要確認",
+        building: "作成中…",
+        copyLog: "ログをコピー",
+        fromRelease: "リリース版 zip から",
+        fromPage: "このページから",
+        warnFolderDrop: "これはフォルダです。このカードをフォルダモードに切り替えて、枠にドロップしてください。",
+        openGuide: "次へ：Switchガイドを開く",
+        files: "{n} 個のファイル · {size}",
+        warnIso: ".iso ファイルではありません。ディスクイメージを確認してください。",
+        warnXex: "フォルダ直下に default.xex がありません。default.xex と media を含むフォルダを選んでください。",
+        lsfgNeedsDll: "フレーム生成が有効ですが LSFG キャッシュがありません。Lossless.dll を追加してください。",
+        lsfgIsOff: "キャッシュは追加されますが、フレーム生成はオフです。",
+        lsfgPreparing: "{file} から LSFG キャッシュを作成中（{mode}）…",
+        lsfgReady: "LSFG キャッシュ完成：{n} ファイル（{size}）",
+        lsfgNotDll: "Lossless.dll ではありません。Lossless Scaling フォルダから選んでください。",
+        lsfgFailed: "LSFG の作成に失敗しました：{error}",
+        hintPick: "ゲーム本体、Title Update 4、DLC のいずれかを追加してください。",
+        hintLsfgOnly: "Lossless.dll だけでは作成できません。ゲーム、TU4、DLC も追加してください。",
+        working: "処理中…",
+        waitingLsfg: "LSFG キャッシュを待っています…",
+        lsfgSkipped: "LSFG キャッシュなしで zip を作成します。",
+        done: "完了。リリース版 zip、次に {name} を sdmc:/switch/ に展開してください。",
+        failed: "エラーが発生しました。下のログを確認してください。",
+        downloadStarted: "ダウンロード開始：{name}（{size}）",
+        noHelper: "ダウンロード補助が動作していません。再読み込み（F5）してください。",
+        helperSilent: "ダウンロード補助が応答しません。再読み込み（F5）してください。",
+        appTitle: 'FH1-nx インストーラー',
+        appSub: '所有ソフトから SD フォルダを作成 · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">GitHub Releases</a>',
+        tabBuild: '1. Zip作成',
+        tabGuide: '2. Switchガイド',
+        themeLight: 'ライト',
+        themeDark: 'ダーク',
+        notice: '<strong>公式ソースのみ：</strong>このページと <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>。FH1-nx は無料でゲームファイルを含みません。有料または同梱 NSP は非公式リパックです。',
+        badgeOptional: '任意',
+        badgeReady: '準備完了',
+        btnClear: 'クリア',
+        gameTitle: 'ゲーム本体',
+        gameDesc: '米国・欧州版ディスク (<code>MS-2505</code>) の <code>.iso</code>、または <code>default.xex</code> と <code>media</code> を含む展開済みフォルダ。欧州/アジア版にはロシア語音声が含まれます。',
+        gameRadioIso: 'ディスクイメージ (.iso)',
+        gameRadioFolder: '展開済みフォルダ',
+        tu4Title: 'Title Update 4',
+        tu4Desc: '公式 Xbox 360 TU4 (<code>4000D145</code>)：STFS パッケージ、<code>.zip</code>、または <code>default.xexp</code> と <code>media.zip</code> を含むフォルダ。<code>fh1nx_v4.nro</code> と 1000 Club 拡張に必要です。',
+        tu4RadioFile: 'TU4 パッケージ / .zip',
+        tu4RadioFolder: '展開済み TU4 フォルダ',
+        dlcTitle: 'DLC パック',
+        dlcDesc: 'Xbox 360 マーケットプレースの STFS パッケージ、<code>.zip</code>、または <code>4D5309C9</code> フォルダ。正確な <code>.header</code> メタデータで検証・展開されます（破損した Rally ダンプは自動除外）。',
+        dlcRadioFiles: 'DLC STFS / .zip',
+        dlcRadioFolder: 'DLC フォルダ',
+        lsfgTitle: 'LSFG フレーム生成',
+        lsfgDesc: '2倍フレーム生成（30→60、25→50、20→40 FPS）。<code>Lossless.dll</code> を選択してブラウザ内で LSFG シェーダーキャッシュを生成します。ゲーム内（<strong>Settings → Performance</strong>）でも変更可能です。',
+        lsfgModeLabel: 'フレーム生成',
+        lsfgOff: 'オフ',
+        lsfg30: '30 x2 (60 FPS 出力)',
+        lsfg25: '25 x2 (50 FPS 出力)',
+        lsfg20: '20 x2 (40 FPS 出力)',
+        lsfgQualLabel: 'LSFG 品質',
+        lsfgPerf: 'パフォーマンス',
+        lsfgQual: 'クオリティ',
+        lsfgDefaultStatus: '<code>Lossless.dll</code> 未選択。有効にすると <code>fh1nx.toml</code> も同梱されます：先にリリース版 zip を展開してから本 zip を展開してください。',
+        manifestOutput: '出力',
+        createZip: 'fh1-nx.zip を作成',
+        createAddons: 'fh1-nx-addons.zip を作成',
+        streamHint: 'ダウンロード中はこのタブを開いたままにしてください。デスクトップ版 Chrome / Edge 推奨。',
+        step1: '<a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Releases ページ</a>から最新の <code>fh1-nx-vX.Y.Z.zip</code> をダウンロードし、<code>sdmc:/switch/</code> に展開します。',
+        step2: '作成した zip（<code>fh1-nx.zip</code> または <code>fh1-nx-addons.zip</code>）も <code>sdmc:/switch/</code> に展開します（LSFG 有効時のみ <code>fh1nx.toml</code> 上書きのため順序が重要です）。',
+        step3: '<strong>Title Override</strong>（<code>R</code> を押しながら任意のゲームを起動）または <strong>39-bit アドレス空間</strong> 設定のフォワーダーから起動します。',
+        callout1Title: 'アルバム / アプレットモードは非推奨',
+        callout1Body: 'アプレットモードではメモリ不足になります。必ず Title Override または 39-bit フォワーダーを使用してください。',
+        callout2Title: 'DLC の管理とインポート',
+        callout2Body: 'ゲーム内の <strong>Settings → DLC</strong> で切り替え、または STFS ファイルを <code>sdmc:/switch/fh1-nx/dlc/import/</code> に置くと起動時に自動展開されます。',
+        treeTitle: 'SD カードのフォルダ構成',
+        copyPath: '/switch/fh1-nx/ をコピー',
+        copied: 'コピーしました！',
+        footerDisclaimer: 'FH1-nx は非公式ファンプロジェクトであり、Microsoft、Playground Games、Turn 10 とは無関係です。ファイルは所有ソフトから用意してください。',
+        footerSource: 'ソース：<a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
+      },
+      fr: {
+        chooseFile: "Choisir un fichier",
+        chooseFiles: "Choisir des fichiers",
+        chooseFolder: "Choisir un dossier",
+        orDrop: "ou glissez-déposez ici",
+        badgeCheck: "À vérifier",
+        building: "Création…",
+        copyLog: "Copier le journal",
+        fromRelease: "Du zip de la release",
+        fromPage: "De cette page",
+        warnFolderDrop: "C'est un dossier. Passez la carte en mode dossier, puis déposez-le sur la zone.",
+        openGuide: "Suite : ouvrir le Guide Switch",
+        files: "{n} fichier(s) · {size}",
+        warnIso: "Ce n'est pas un fichier .iso. Vérifiez l'image disque.",
+        warnXex: "Pas de default.xex à la racine. Choisissez le dossier contenant default.xex et media.",
+        lsfgNeedsDll: "La génération est activée sans cache LSFG. Ajoutez Lossless.dll, sinon elle sera inactive.",
+        lsfgIsOff: "Le cache sera ajouté, mais la génération est désactivée.",
+        lsfgPreparing: "Préparation du cache LSFG depuis {file} ({mode})…",
+        lsfgReady: "Cache LSFG prêt : {n} fichiers ({size})",
+        lsfgNotDll: "Ce n'est pas Lossless.dll. Prenez-le dans le dossier Lossless Scaling.",
+        lsfgFailed: "Échec de la préparation LSFG : {error}",
+        hintPick: "Ajoutez le jeu, Title Update 4 ou des DLC.",
+        hintLsfgOnly: "Lossless.dll seul ne suffit pas. Ajoutez le jeu, TU4 ou des DLC.",
+        working: "Traitement…",
+        waitingLsfg: "En attente du cache LSFG…",
+        lsfgSkipped: "Cache LSFG non préparé ; zip créé sans lui.",
+        done: "Terminé. Extrayez dans sdmc:/switch/ le zip de la release puis {name}.",
+        failed: "Une erreur est survenue. Voir le journal.",
+        downloadStarted: "Téléchargement lancé : {name} ({size})",
+        noHelper: "L'assistant de téléchargement est inactif. Rechargez (F5).",
+        helperSilent: "L'assistant de téléchargement ne répond pas. Rechargez (F5).",
+        appTitle: 'Installateur FH1-nx',
+        appSub: 'Prépare les dossiers SD depuis vos copies · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Releases GitHub</a>',
+        tabBuild: '1. Créer le Zip',
+        tabGuide: '2. Guide Switch',
+        themeLight: 'Clair',
+        themeDark: 'Sombre',
+        notice: '<strong>Sources officielles uniquement :</strong> cette page et <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx est gratuit et n\'inclut jamais de fichiers de jeu ; les NSP payants ou pré-empaquetés ne sont pas officiels.',
+        badgeOptional: 'Optionnel',
+        badgeReady: 'Prêt',
+        btnClear: 'Effacer',
+        gameTitle: 'Jeu de base',
+        gameDesc: 'Disque USA ou Europe (<code>MS-2505</code>) en <code>.iso</code> ou dossier extrait contenant <code>default.xex</code> et <code>media</code>. Le disque Europe/Asie inclut les voix russes.',
+        gameRadioIso: 'Image disque (.iso)',
+        gameRadioFolder: 'Dossier extrait',
+        tu4Title: 'Title Update 4',
+        tu4Desc: 'Mise à jour Xbox 360 officielle TU4 (<code>4000D145</code>) : paquet STFS, archive <code>.zip</code> ou dossier avec <code>default.xexp</code> et <code>media.zip</code>. Requis pour <code>fh1nx_v4.nro</code> et 1000 Club Expansion.',
+        tu4RadioFile: 'Paquet TU4 / .zip',
+        tu4RadioFolder: 'Dossier TU4 extrait',
+        dlcTitle: 'Packs DLC',
+        dlcDesc: 'Un ou plusieurs paquets STFS Xbox 360 Marketplace, <code>.zip</code> ou dossier <code>4D5309C9</code>. Vérifiés et extraits avec les métadonnées <code>.header</code> (les dumps Rally corrompus sont rejetés).',
+        dlcRadioFiles: 'Fichiers DLC STFS / .zip',
+        dlcRadioFolder: 'Dossier DLC',
+        lsfgTitle: 'Génération d\'images LSFG',
+        lsfgDesc: 'Génération 2x (30→60, 25→50, 20→40 FPS). Sélectionnez votre <code>Lossless.dll</code> pour générer le cache shader LSFG dans le navigateur. Aussi modifiable en jeu (<strong>Settings → Performance</strong>).',
+        lsfgModeLabel: 'Génération d\'images',
+        lsfgOff: 'Désactivé',
+        lsfg30: '30 x2 (60 FPS)',
+        lsfg25: '25 x2 (50 FPS)',
+        lsfg20: '20 x2 (40 FPS)',
+        lsfgQualLabel: 'Qualité LSFG',
+        lsfgPerf: 'Performance',
+        lsfgQual: 'Qualité',
+        lsfgDefaultStatus: 'Aucun <code>Lossless.dll</code> sélectionné. Si activé, le zip inclut <code>fh1nx.toml</code> : extrayez d\'abord le zip de la release, puis celui-ci.',
+        manifestOutput: 'Sortie',
+        createZip: 'Créer fh1-nx.zip',
+        createAddons: 'Créer fh1-nx-addons.zip',
+        streamHint: 'Gardez cet onglet ouvert pendant le téléchargement. Fonctionne mieux sur Chrome ou Edge sur ordinateur.',
+        step1: 'Téléchargez le dernier <code>fh1-nx-vX.Y.Z.zip</code> depuis la <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">page des releases</a> et extrayez-le dans <code>sdmc:/switch/</code>.',
+        step2: 'Extrayez aussi le zip généré (<code>fh1-nx.zip</code> ou <code>fh1-nx-addons.zip</code>) dans <code>sdmc:/switch/</code> (l\'ordre n\'importe qu\'avec LSFG activé pour conserver <code>fh1nx.toml</code>).',
+        step3: 'Lancez via <strong>Title Override</strong> (maintenez <code>R</code> en ouvrant un jeu installé) ou un forwarder configuré en <strong>espace d\'adressage 39 bits</strong>.',
+        callout1Title: 'Évitez le mode album / applet',
+        callout1Body: 'Le mode applet manque de mémoire pour FH1-nx. Utilisez toujours Title Override ou un forwarder 39 bits.',
+        callout2Title: 'Gérer et importer les DLC',
+        callout2Body: 'Activez les packs dans <strong>Settings → DLC</strong> ou déposez les fichiers STFS dans <code>sdmc:/switch/fh1-nx/dlc/import/</code> pour les extraire au lancement.',
+        treeTitle: 'Structure attendue sur la carte SD',
+        copyPath: 'Copier /switch/fh1-nx/',
+        copied: 'Copié !',
+        footerDisclaimer: 'FH1-nx est un projet de fan non officiel, non affilié à Microsoft, Playground Games ou Turn 10. Les fichiers proviennent de vos propres copies.',
+        footerSource: 'Source : <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
+      },
+      ko: {
+        chooseFile: "파일 선택",
+        chooseFiles: "파일 선택 (여러 개)",
+        chooseFolder: "폴더 선택",
+        orDrop: "또는 여기에 끌어다 놓기",
+        badgeCheck: "확인 필요",
+        building: "생성 중…",
+        copyLog: "로그 복사",
+        fromRelease: "릴리스 zip에서",
+        fromPage: "이 페이지에서",
+        warnFolderDrop: "폴더입니다. 이 카드를 폴더 모드로 바꾼 뒤 상자에 놓으세요.",
+        openGuide: "다음: Switch 가이드 열기",
+        files: "파일 {n}개 선택됨 · {size}",
+        warnIso: ".iso 파일이 아닙니다. 디스크 이미지를 확인하세요.",
+        warnXex: "폴더 최상위에 default.xex가 없습니다. default.xex와 media가 있는 폴더를 선택하세요.",
+        lsfgNeedsDll: "프레임 생성이 켜져 있지만 LSFG 캐시가 없습니다. Lossless.dll을 추가하세요.",
+        lsfgIsOff: "캐시는 포함되지만 프레임 생성은 꺼져 있습니다.",
+        lsfgPreparing: "{file}에서 LSFG 캐시 준비 중 ({mode})…",
+        lsfgReady: "LSFG 캐시 준비 완료: 파일 {n}개 ({size})",
+        lsfgNotDll: "Lossless.dll이 아닙니다. Lossless Scaling 폴더에서 선택하세요.",
+        lsfgFailed: "LSFG 준비 실패: {error}",
+        hintPick: "게임, Title Update 4 또는 DLC를 추가하세요.",
+        hintLsfgOnly: "Lossless.dll만으로는 부족합니다. 게임, TU4 또는 DLC도 추가하세요.",
+        working: "작업 중…",
+        waitingLsfg: "LSFG 캐시를 기다리는 중…",
+        lsfgSkipped: "LSFG 캐시 없이 zip을 생성합니다.",
+        done: "완료. 릴리스 zip을 먼저, 그다음 {name}을 sdmc:/switch/에 풉니다.",
+        failed: "문제가 발생했습니다. 아래 로그를 확인하세요.",
+        downloadStarted: "다운로드 시작: {name} ({size})",
+        noHelper: "다운로드 도우미가 실행 중이 아닙니다. 새로고침(F5)하세요.",
+        helperSilent: "다운로드 도우미가 응답하지 않습니다. 새로고침(F5)하세요.",
+        appTitle: 'FH1-nx 설치 도구',
+        appSub: '본인 소장 사본으로 SD 폴더 생성 · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">GitHub Releases</a>',
+        tabBuild: '1. Zip 생성',
+        tabGuide: '2. Switch 가이드',
+        themeLight: '라이트',
+        themeDark: '다크',
+        notice: '<strong>공식 출처만 이용하세요:</strong> 이 페이지와 <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx는 무료이며 게임 파일을 포함하지 않습니다. 유료 또는 게임 포함 NSP는 비공식 리팩입니다.',
+        badgeOptional: '선택',
+        badgeReady: '준비됨',
+        btnClear: '지우기',
+        gameTitle: '기본 게임',
+        gameDesc: '북미 또는 유럽 정품 디스크(<code>MS-2505</code>)의 <code>.iso</code> 이미지나 <code>default.xex</code> 및 <code>media</code>가 포함된 폴더. 유럽/아시아 디스크에는 러시아어 음성이 포함됩니다.',
+        gameRadioIso: '디스크 이미지 (.iso)',
+        gameRadioFolder: '추출된 폴더',
+        tu4Title: 'Title Update 4',
+        tu4Desc: '공식 Xbox 360 TU4 (<code>4000D145</code>): STFS 패키지, <code>.zip</code> 또는 <code>default.xexp</code>와 <code>media.zip</code>이 포함된 폴더. <code>fh1nx_v4.nro</code> 및 1000 Club 확장에 필요합니다.',
+        tu4RadioFile: 'TU4 패키지 / .zip',
+        tu4RadioFolder: '추출된 TU4 폴더',
+        dlcTitle: 'DLC 팩',
+        dlcDesc: '하나 이상의 Xbox 360 마켓플레이스 STFS 패키지, <code>.zip</code> 또는 <code>4D5309C9</code> 폴더. 정확한 <code>.header</code> 메타데이터로 검증 및 추출됩니다(손상된 Rally 덤프 자동 차단).',
+        dlcRadioFiles: 'DLC STFS / .zip',
+        dlcRadioFolder: 'DLC 폴더',
+        lsfgTitle: 'LSFG 프레임 생성',
+        lsfgDesc: '2배 프레임 생성(30→60, 25→50, 20→40 FPS). <code>Lossless.dll</code>을 선택하면 브라우저에서 LSFG 셰이더 캐시를 준비합니다. 게임 내(<strong>Settings → Performance</strong>)에서도 변경 가능합니다.',
+        lsfgModeLabel: '프레임 생성',
+        lsfgOff: '꺼짐',
+        lsfg30: '30 x2 (60 FPS)',
+        lsfg25: '25 x2 (50 FPS)',
+        lsfg20: '20 x2 (40 FPS)',
+        lsfgQualLabel: 'LSFG 품질',
+        lsfgPerf: '성능',
+        lsfgQual: '품질',
+        lsfgDefaultStatus: '<code>Lossless.dll</code>이 선택되지 않았습니다. 활성화하면 <code>fh1nx.toml</code>도 포함됩니다: 릴리스 zip을 먼저 풀고 이 zip을 덮어쓰세요.',
+        manifestOutput: '출력',
+        createZip: 'fh1-nx.zip 생성',
+        createAddons: 'fh1-nx-addons.zip 생성',
+        streamHint: '다운로드 중에는 이 탭을 열어 두세요. 데스크톱 Chrome 또는 Edge에서 가장 잘 작동합니다.',
+        step1: '<a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Releases 페이지</a>에서 최신 <code>fh1-nx-vX.Y.Z.zip</code>을 받아 <code>sdmc:/switch/</code>에 압축을 풉니다.',
+        step2: '생성된 zip(<code>fh1-nx.zip</code> 또는 <code>fh1-nx-addons.zip</code>)도 <code>sdmc:/switch/</code>에 풉니다(LSFG 사용 시 <code>fh1nx.toml</code> 적용을 위해 순서가 중요합니다).',
+        step3: '<strong>Title Override</strong>(설치된 게임 실행 시 <code>R</code> 길게 누름) 또는 <strong>39비트 주소 공간</strong> 포워더로 실행하세요.',
+        callout1Title: '앨범 / 애플릿 모드 피하기',
+        callout1Body: '애플릿 모드는 FH1-nx 실행에 메모리가 부족합니다. 항상 Title Override 또는 39비트 포워더를 사용하세요.',
+        callout2Title: 'DLC 관리 및 가져오기',
+        callout2Body: '게임 내 <strong>Settings → DLC</strong>에서 켜고 끄거나, STFS 파일을 <code>sdmc:/switch/fh1-nx/dlc/import/</code>에 넣으면 실행 시 자동 추출됩니다.',
+        treeTitle: '예상 SD 카드 폴더 구조',
+        copyPath: '/switch/fh1-nx/ 복사',
+        copied: '복사됨!',
+        footerDisclaimer: 'FH1-nx는 비공식 팬 프로젝트이며 Microsoft, Playground Games, Turn 10과 무관합니다. 파일은 본인 소장 사본을 사용합니다.',
+        footerSource: '소스: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
+      },
+      pl: {
+        chooseFile: "Wybierz plik",
+        chooseFiles: "Wybierz pliki",
+        chooseFolder: "Wybierz folder",
+        orDrop: "lub przeciągnij tutaj",
+        badgeCheck: "Sprawdź",
+        building: "Tworzenie…",
+        copyLog: "Kopiuj dziennik",
+        fromRelease: "Z archiwum wydania",
+        fromPage: "Z tej strony",
+        warnFolderDrop: "To jest folder. Przełącz kartę na tryb folderu i upuść go na pole.",
+        openGuide: "Dalej: otwórz Poradnik Switch",
+        files: "Wybrane pliki: {n} · {size}",
+        warnIso: "To nie jest plik .iso. Sprawdź obraz płyty.",
+        warnXex: "Brak default.xex w folderze. Wybierz folder z default.xex i media.",
+        lsfgNeedsDll: "Generowanie włączone, ale brak cache LSFG. Dodaj Lossless.dll, inaczej nie zadziała.",
+        lsfgIsOff: "Cache zostanie dodany, ale generowanie jest wyłączone.",
+        lsfgPreparing: "Przygotowywanie cache LSFG z {file} ({mode})…",
+        lsfgReady: "Cache LSFG gotowy: pliki {n} ({size})",
+        lsfgNotDll: "To nie jest Lossless.dll. Wybierz go z folderu Lossless Scaling.",
+        lsfgFailed: "Błąd przygotowania LSFG: {error}",
+        hintPick: "Dodaj grę, Title Update 4 lub DLC.",
+        hintLsfgOnly: "Sam Lossless.dll nie wystarczy. Dodaj grę, TU4 lub DLC.",
+        working: "Przetwarzanie…",
+        waitingLsfg: "Czekam na cache LSFG…",
+        lsfgSkipped: "Brak cache LSFG; zip powstanie bez niego.",
+        done: "Gotowe. Wypakuj do sdmc:/switch/ najpierw wydanie, potem {name}.",
+        failed: "Coś poszło nie tak. Zobacz dziennik.",
+        downloadStarted: "Rozpoczęto pobieranie: {name} ({size})",
+        noHelper: "Pomocnik pobierania nie działa. Odśwież stronę (F5).",
+        helperSilent: "Pomocnik pobierania nie odpowiada. Odśwież stronę (F5).",
+        appTitle: 'Instalator FH1-nx',
+        appSub: 'Tworzy foldery SD z własnych kopii · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Wydania GitHub</a>',
+        tabBuild: '1. Utwórz Zip',
+        tabGuide: '2. Poradnik Switch',
+        themeLight: 'Jasny',
+        themeDark: 'Ciemny',
+        notice: '<strong>Tylko oficjalne źródła:</strong> ta strona i <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx jest darmowy i nigdy nie zawiera plików gry; płatne lub gotowe NSP to nieoficjalne repacki.',
+        badgeOptional: 'Opcjonalne',
+        badgeReady: 'Gotowe',
+        btnClear: 'Wyczyść',
+        gameTitle: 'Gra podstawowa',
+        gameDesc: 'Płyta USA lub Europa (<code>MS-2505</code>) jako <code>.iso</code> lub wypakowany folder z <code>default.xex</code> i <code>media</code>. Wersja Europa/Azja zawiera rosyjski dubbing.',
+        gameRadioIso: 'Obraz płyty (.iso)',
+        gameRadioFolder: 'Wypakowany folder',
+        tu4Title: 'Title Update 4',
+        tu4Desc: 'Oficjalna aktualizacja Xbox 360 TU4 (<code>4000D145</code>): pakiet STFS, archiwum <code>.zip</code> lub folder z <code>default.xexp</code> i <code>media.zip</code>. Wymagana dla <code>fh1nx_v4.nro</code> i 1000 Club Expansion.',
+        tu4RadioFile: 'Pakiet TU4 / .zip',
+        tu4RadioFolder: 'Wypakowany folder TU4',
+        dlcTitle: 'Pakiety DLC',
+        dlcDesc: 'Jeden lub więcej pakietów STFS Xbox 360 Marketplace, <code>.zip</code> lub folder <code>4D5309C9</code>. Weryfikowane i wypakowywane z metadanymi <code>.header</code> (uszkodzone dumpy Rally są odrzucane).',
+        dlcRadioFiles: 'Pliki DLC STFS / .zip',
+        dlcRadioFolder: 'Folder DLC',
+        lsfgTitle: 'Generowanie klatek LSFG',
+        lsfgDesc: 'Generowanie 2x (30→60, 25→50, 20→40 FPS). Wybierz <code>Lossless.dll</code>, aby przygotować pamięć podręczną shaderów LSFG w przeglądarce. Tryb można też zmienić w grze (<strong>Settings → Performance</strong>).',
+        lsfgModeLabel: 'Generowanie klatek',
+        lsfgOff: 'Wyłączone',
+        lsfg30: '30 x2 (60 FPS)',
+        lsfg25: '25 x2 (50 FPS)',
+        lsfg20: '20 x2 (40 FPS)',
+        lsfgQualLabel: 'Jakość LSFG',
+        lsfgPerf: 'Wydajność',
+        lsfgQual: 'Jakość',
+        lsfgDefaultStatus: 'Nie wybrano <code>Lossless.dll</code>. Po włączeniu zip zawiera też <code>fh1nx.toml</code>: najpierw wypakuj wydanie, a potem ten zip.',
+        manifestOutput: 'Wyjście',
+        createZip: 'Utwórz fh1-nx.zip',
+        createAddons: 'Utwórz fh1-nx-addons.zip',
+        streamHint: 'Nie zamykaj tej karty podczas pobierania. Najlepiej działa w Chrome lub Edge na komputerze.',
+        step1: 'Pobierz najnowszy <code>fh1-nx-vX.Y.Z.zip</code> ze <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">strony wydań</a> i wypakuj do <code>sdmc:/switch/</code>.',
+        step2: 'Wypakuj także wygenerowany zip (<code>fh1-nx.zip</code> lub <code>fh1-nx-addons.zip</code>) do <code>sdmc:/switch/</code> (kolejność ma znaczenie tylko przy włączonym LSFG dla <code>fh1nx.toml</code>).',
+        step3: 'Uruchom przez <strong>Title Override</strong> (przytrzymaj <code>R</code> otwierając dowolną grę) lub forwarder z <strong>39-bitową przestrzenią adresową</strong>.',
+        callout1Title: 'Unikaj trybu albumu / apletu',
+        callout1Body: 'Tryb apletu ma za mało pamięci dla FH1-nx. Zawsze używaj Title Override lub forwardera 39-bit.',
+        callout2Title: 'Zarządzanie i import DLC',
+        callout2Body: 'Przełączaj pakiety w <strong>Settings → DLC</strong> lub wrzuć pliki STFS do <code>sdmc:/switch/fh1-nx/dlc/import/</code>, aby wypakowały się przy starcie.',
+        treeTitle: 'Oczekiwana struktura karty SD',
+        copyPath: 'Kopiuj /switch/fh1-nx/',
+        copied: 'Skopiowano!',
+        footerDisclaimer: 'FH1-nx to nieoficjalny projekt fanowski, niezwiązany z Microsoft, Playground Games ani Turn 10. Pliki pochodzą z własnych kopii.',
+        footerSource: 'Kod źródłowy: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
+      },
+      vi: {
+        chooseFile: "Chọn file",
+        chooseFiles: "Chọn các file",
+        chooseFolder: "Chọn thư mục",
+        orDrop: "hoặc kéo thả vào đây",
+        badgeCheck: "Cần xem lại",
+        building: "Đang tạo…",
+        copyLog: "Sao chép nhật ký",
+        fromRelease: "Từ file zip bản release",
+        fromPage: "Từ trang này",
+        warnFolderDrop: "Đây là thư mục. Chuyển thẻ này sang chế độ thư mục rồi thả vào ô chọn.",
+        openGuide: "Tiếp theo: mở Hướng dẫn Switch",
+        files: "Đã chọn {n} file · {size}",
+        warnIso: "Đây không phải file .iso. Hãy kiểm tra lại ảnh đĩa.",
+        warnXex: "Không thấy default.xex ở cấp đầu. Hãy chọn thư mục chứa default.xex và media.",
+        lsfgNeedsDll: "Đã bật tạo khung hình nhưng chưa có bộ đệm LSFG. Hãy thêm Lossless.dll, nếu không game sẽ chạy không có nó.",
+        lsfgIsOff: "Bộ đệm sẽ được thêm, nhưng tạo khung hình đang tắt.",
+        lsfgPreparing: "Đang tạo bộ đệm LSFG từ {file} ({mode})…",
+        lsfgReady: "Bộ đệm LSFG đã sẵn sàng: {n} file ({size})",
+        lsfgNotDll: "Đây không phải Lossless.dll. Hãy chọn trong thư mục Lossless Scaling.",
+        lsfgFailed: "Tạo LSFG thất bại: {error}",
+        hintPick: "Thêm game gốc, Title Update 4 hoặc DLC để tiếp tục.",
+        hintLsfgOnly: "Chỉ Lossless.dll là chưa đủ. Hãy thêm game, TU4 hoặc DLC.",
+        working: "Đang xử lý…",
+        waitingLsfg: "Đang chờ bộ đệm LSFG…",
+        lsfgSkipped: "Chưa có bộ đệm LSFG; tạo zip không kèm nó.",
+        done: "Xong. Giải nén bản release trước, rồi {name}, vào sdmc:/switch/.",
+        failed: "Đã xảy ra lỗi. Xem nhật ký bên dưới.",
+        downloadStarted: "Đã bắt đầu tải: {name} ({size})",
+        noHelper: "Trình hỗ trợ tải chưa chạy. Tải lại trang (F5).",
+        helperSilent: "Trình hỗ trợ tải không phản hồi. Tải lại trang (F5).",
+        appTitle: 'Trình cài đặt FH1-nx',
+        appSub: 'Tạo thư mục thẻ SD từ bản sao của bạn · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">GitHub Releases</a>',
+        tabBuild: '1. Tạo file Zip',
+        tabGuide: '2. Hướng dẫn Switch',
+        themeLight: 'Sáng',
+        themeDark: 'Tối',
+        notice: '<strong>Chỉ tải từ nguồn chính thức:</strong> trang này và <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx hoàn toàn miễn phí và không kèm file game; các bản NSP trả phí hoặc đóng gói sẵn đều không chính thức.',
+        badgeOptional: 'Tùy chọn',
+        badgeReady: 'Sẵn sàng',
+        btnClear: 'Xóa',
+        gameTitle: 'Game gốc',
+        gameDesc: 'Đĩa bán lẻ hệ Mỹ hoặc Châu Âu (<code>MS-2505</code>) dạng <code>.iso</code> hoặc thư mục đã giải nén chứa <code>default.xex</code> và <code>media</code>. Bản Châu Âu/Châu Á có thêm lồng tiếng Nga.',
+        gameRadioIso: 'Ảnh đĩa (.iso)',
+        gameRadioFolder: 'Thư mục đã giải nén',
+        tu4Title: 'Title Update 4',
+        tu4Desc: 'Bản cập nhật Xbox 360 TU4 chính thức (<code>4000D145</code>): gói STFS gốc, file <code>.zip</code> hoặc thư mục chứa <code>default.xexp</code> và <code>media.zip</code>. Bắt buộc cho <code>fh1nx_v4.nro</code> và bản mở rộng 1000 Club.',
+        tu4RadioFile: 'Gói TU4 / file .zip',
+        tu4RadioFolder: 'Thư mục TU4 đã giải nén',
+        dlcTitle: 'Các gói DLC',
+        dlcDesc: 'Một hoặc nhiều gói STFS từ Xbox 360 Marketplace, file <code>.zip</code> chứa chúng, hoặc thư mục <code>4D5309C9</code> đã giải nén. Được xác minh và giải nén kèm metadata <code>.header</code> chính xác (tự động từ chối các bản dump Rally bị lỗi).',
+        dlcRadioFiles: 'File DLC STFS / .zip',
+        dlcRadioFolder: 'Thư mục DLC',
+        lsfgTitle: 'Tạo khung hình LSFG',
+        lsfgDesc: 'Tạo khung hình 2x (30→60, 25→50, 20→40 FPS hiển thị). Chọn file <code>Lossless.dll</code> của bạn để tạo bộ đệm shader LSFG ngay trên trình duyệt. Bạn cũng có thể đổi chế độ trong game (<strong>Settings → Performance</strong>).',
+        lsfgModeLabel: 'Tạo khung hình',
+        lsfgOff: 'Tắt',
+        lsfg30: '30 x2 (60 FPS hiển thị)',
+        lsfg25: '25 x2 (50 FPS hiển thị)',
+        lsfg20: '20 x2 (40 FPS hiển thị)',
+        lsfgQualLabel: 'Chất lượng LSFG',
+        lsfgPerf: 'Hiệu năng',
+        lsfgQual: 'Chất lượng',
+        lsfgDefaultStatus: 'Chưa chọn <code>Lossless.dll</code>. Khi bật tạo khung hình, file zip sẽ kèm theo <code>fh1nx.toml</code>: hãy giải nén bản release trước, sau đó giải nén file này.',
+        manifestOutput: 'Đầu ra',
+        createZip: 'Tạo fh1-nx.zip',
+        createAddons: 'Tạo fh1-nx-addons.zip',
+        streamHint: 'Giữ nguyên tab này trong lúc tải xuống. Hoạt động tốt nhất trên Chrome hoặc Edge máy tính.',
+        step1: 'Tải bản <code>fh1-nx-vX.Y.Z.zip</code> mới nhất từ <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">trang phát hành</a> và giải nén vào <code>sdmc:/switch/</code>.',
+        step2: 'Giải nén file zip vừa tạo (<code>fh1-nx.zip</code> hoặc <code>fh1-nx-addons.zip</code>) vào <code>sdmc:/switch/</code> (thứ tự chỉ quan trọng khi bật LSFG để ghi đè <code>fh1nx.toml</code>).',
+        step3: 'Khởi chạy bằng <strong>Title Override</strong> (giữ <code>R</code> khi mở bất kỳ game nào đã cài) hoặc forwarder cấu hình <strong>không gian địa chỉ 39-bit</strong>.',
+        callout1Title: 'Tránh chế độ Album / Applet',
+        callout1Body: 'Chế độ Applet không đủ bộ nhớ để chạy FH1-nx. Luôn dùng Title Override hoặc forwarder 39-bit.',
+        callout2Title: 'Quản lý & nhập DLC',
+        callout2Body: 'Bật/tắt các gói trong <strong>Settings → DLC</strong>, hoặc chép file STFS vào <code>sdmc:/switch/fh1-nx/dlc/import/</code> để tự động giải nén khi khởi động.',
+        treeTitle: 'Cấu trúc thẻ SD dự kiến',
+        copyPath: 'Sao chép /switch/fh1-nx/',
+        copied: 'Đã sao chép!',
+        footerDisclaimer: 'FH1-nx là dự án fan không chính thức, không liên kết với Microsoft, Playground Games hay Turn 10. File game, cập nhật và DLC lấy từ bản sao của chính bạn.',
+        footerSource: 'Mã nguồn: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
+      }
+    };
+
+    let currentLang = 'en';
+    const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+
+    // 1. Theme toggle persisted to localStorage
     const getEffectiveTheme = () =>
       root.getAttribute('data-theme') ||
       (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
     const syncThemeLabel = () => {
-      themeLabel.textContent = getEffectiveTheme() === 'dark' ? 'Light mode' : 'Dark mode';
+      themeLabel.textContent = getEffectiveTheme() === 'dark' ? t('themeLight') : t('themeDark');
     };
 
-    const saved = localStorage.getItem('fh1nx-theme');
-    if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+    try {
+      const saved = localStorage.getItem('fh1nx-theme');
+      if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+    } catch {}
     syncThemeLabel();
 
     themeBtn.addEventListener('click', () => {
       const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
-      localStorage.setItem('fh1nx-theme', next);
+      try { localStorage.setItem('fh1nx-theme', next); } catch {}
       syncThemeLabel();
     });
 
-    // Reflect selected state on each card without interfering with app.js
-    const updateCardState = (card) => {
-      const inputs = card.querySelectorAll('input[type="file"]');
-      const hasFiles = Array.from(inputs).some((el) => el.files && el.files.length > 0);
-      card.classList.toggle('has-selection', hasFiles);
+    // 2. Tab switching
+    const tabs = document.querySelectorAll('.tab-btn');
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabs.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-selected', String(active));
+          document.getElementById(b.getAttribute('aria-controls')).hidden = !active;
+        });
+      });
+    });
+
+    // 3. Collapsible accordions + drag-over auto-expand
+    const setCardOpen = (card, open) => {
+      card.classList.toggle('is-open', open);
+      const trigger = card.querySelector('.card-trigger');
+      if (trigger) trigger.setAttribute('aria-expanded', String(open));
     };
 
     document.querySelectorAll('fieldset.card').forEach((card) => {
-      card.addEventListener('change', () => setTimeout(() => updateCardState(card), 0));
-      card.querySelectorAll('button.secondary').forEach((btn) => {
-        btn.addEventListener('click', () => setTimeout(() => updateCardState(card), 0));
+      const trigger = card.querySelector('.card-trigger');
+      trigger.addEventListener('click', () => {
+        setCardOpen(card, !card.classList.contains('is-open'));
+      });
+
+      card.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        card.classList.add('drag-highlight');
+        if (!card.classList.contains('is-open')) setCardOpen(card, true);
+      });
+      card.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        card.classList.add('drag-highlight');
+      });
+      card.addEventListener('dragleave', (e) => {
+        if (!card.contains(e.relatedTarget)) card.classList.remove('drag-highlight');
+      });
+      card.addEventListener('drop', () => {
+        card.classList.remove('drag-highlight');
       });
     });
 
-    // Drag-over visual feedback on native file inputs
-    document.querySelectorAll('input[type="file"]').forEach((input) => {
-      ['dragenter', 'dragover'].forEach((evt) =>
-        input.addEventListener(evt, () => input.classList.add('drag-over'))
-      );
-      ['dragleave', 'drop'].forEach((evt) =>
-        input.addEventListener(evt, () => input.classList.remove('drag-over'))
-      );
+    // Clicking a manifest row opens & scrolls to its accordion
+    document.querySelectorAll('.manifest-row').forEach((row) => {
+      row.addEventListener('click', () => {
+        const target = document.querySelector(`fieldset.card[data-step="${row.dataset.target}"]`);
+        if (!target) return;
+        setCardOpen(target, true);
+        target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
     });
 
-    // Auto-scroll log output as app.js appends messages
-    const logEl = document.getElementById('log');
-    if (logEl) {
-      new MutationObserver(() => {
-        logEl.scrollTop = logEl.scrollHeight;
-      }).observe(logEl, { childList: true, characterData: true, subtree: true });
-    }
-
-    // Copy SD card path helper
+    // 4. Copy SD path helper (iframe-safe)
     const copyBtn = document.getElementById('copy-path');
-    if (copyBtn && navigator.clipboard) {
-      copyBtn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText('/switch/fh1-nx/');
-          const orig = copyBtn.textContent;
-          copyBtn.textContent = 'Copied!';
-          setTimeout(() => { copyBtn.textContent = orig; }, 1600);
-        } catch {}
+    copyBtn.addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = '/switch/fh1-nx/';
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        copyBtn.textContent = t('copied');
+        setTimeout(() => { copyBtn.textContent = t('copyPath'); }, 1600);
+      } catch {}
+      document.body.removeChild(ta);
+    });
+
+    // Language switcher with auto-detect + localStorage persistence
+    const setLangMenuOpen = (open) => {
+      langMenu.hidden = !open;
+      langTrigger.setAttribute('aria-expanded', String(open));
+    };
+
+    const renderLangMenu = () => {
+      langMenu.innerHTML = LANGUAGES.map((item) => `
+        <button type="button" class="lang-option" role="option" data-lang="${item.code}" aria-selected="${item.code === currentLang}">
+          <span class="lang-option-left">
+            ${item.flag}
+            <span>${item.name}</span>
+          </span>
+          <svg class="lang-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      `).join('');
+
+      langMenu.querySelectorAll('.lang-option').forEach((opt) => {
+        opt.addEventListener('click', () => {
+          applyLanguage(opt.dataset.lang);
+          setLangMenuOpen(false);
+          langTrigger.focus();
+        });
       });
-    }
+    };
+
+    langTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setLangMenuOpen(langMenu.hidden);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!langDropdown.contains(e.target)) setLangMenuOpen(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !langMenu.hidden) {
+        setLangMenuOpen(false);
+        langTrigger.focus();
+      }
+    });
+
+    const applyLanguage = (lang) => {
+      currentLang = I18N[lang] ? lang : 'en';
+      root.setAttribute('lang', currentLang);
+      const activeLang = LANGUAGES.find((l) => l.code === currentLang) || LANGUAGES[0];
+      langCurrentFlag.innerHTML = activeLang.flag;
+      langCurrentLabel.textContent = activeLang.name;
+      renderLangMenu();
+      try { localStorage.setItem('fh1nx-lang', currentLang); } catch {}
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        el.innerHTML = t(el.dataset.i18nHtml);
+      });
+      syncThemeLabel();
+      // app.js owns every state-dependent string; tell it to redraw.
+      document.dispatchEvent(new Event('fh1:lang'));
+    };
+
+    const detectLanguage = () => {
+      try {
+        const savedLang = localStorage.getItem('fh1nx-lang');
+        if (savedLang && I18N[savedLang]) return savedLang;
+      } catch {}
+      const nav = (navigator.language || 'en').toLowerCase().split('-')[0];
+      return I18N[nav] ? nav : 'en';
+    };
+
+    window.fh1t = (key, vars = {}) => t(key).replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? '');
+
+    // Arrow keys move between the two tabs
+    tabs.forEach((btn, i) => {
+      btn.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const next = tabs[(i + 1) % tabs.length];
+        next.focus();
+        next.click();
+      });
+    });
+    document.getElementById('open-guide').addEventListener('click', () => {
+      const tab = document.getElementById('tab-btn-guide');
+      tab.click();
+      tab.focus();
+      window.scrollTo({ top: 0 });
+    });
+
+    // Initialize detected/saved language (app.js renders its own strings when it loads)
+    applyLanguage(detectLanguage());
   })();
 </script>
 </body>
