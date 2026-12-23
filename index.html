@@ -361,6 +361,25 @@
   .notice-strip p { margin: 0; }
   .notice-strip strong { color: var(--ink); font-weight: 600; }
 
+  /* First-time overview: what to have ready, and the whole process */
+  .overview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 36px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .overview h2 { font-size: 1rem; font-weight: 600; margin: 0 0 8px; }
+  .overview ul, .overview ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 0.9rem; text-wrap: pretty; }
+  .overview li::marker { color: var(--accent); font-weight: 600; }
+
+  .group-title { font-size: 0.92rem; font-weight: 600; margin: 0; }
+  fieldset.card + .group-title { margin-top: 12px; }
+
   /* TAB 1: 2-Column Workspace (Wide Left ~1fr / Sticky Right 340px) */
   .workspace {
     display: grid;
@@ -420,7 +439,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 10px;
+    gap: 2px 10px;
     min-width: 0;
   }
 
@@ -431,14 +450,11 @@
     margin: 0;
   }
 
-  .card-path {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+  .card-lead {
+    flex-basis: 100%;
     color: var(--muted);
-    background: var(--surface-recessed);
-    border: 1px solid var(--border);
-    padding: 1px 7px;
-    border-radius: 4px;
+    font-size: 0.86rem;
+    line-height: 1.45;
   }
 
   .card-head-right {
@@ -460,6 +476,7 @@
     color: var(--muted);
     border: 1px solid var(--border);
   }
+  .badge-first { background: var(--accent-soft); color: var(--accent); border-color: currentColor; }
   .badge-ready {
     display: none;
     background: var(--ok-soft);
@@ -484,7 +501,14 @@
     flex-direction: column;
     gap: 14px;
   }
-  fieldset.card:not(.is-open) .card-body { display: none; }
+  /* visibility (not display) keeps a closed body out of the tab order and still lets it animate */
+  fieldset.card:not(.is-open) .card-body {
+    visibility: hidden;
+    height: 0;
+    padding-block: 0;
+    border-top-width: 0;
+    opacity: 0;
+  }
 
   .card-body-top {
     display: flex;
@@ -502,6 +526,10 @@
     font-size: 0.86rem;
     line-height: 1.55;
   }
+
+  .card-more { flex: 1; min-width: 200px; font-size: 0.86rem; }
+  .card-more summary { cursor: pointer; font-weight: 500; padding: 6px 0; }
+  .card-more .card-desc { font-size: inherit; }
 
   /* Segmented Radio Toggle */
   .segmented {
@@ -717,6 +745,9 @@
     min-width: 0;
   }
 
+  .manifest-name { font-family: var(--font-sans); font-size: 0.84rem; }
+  .manifest-name small { display: block; font: 400 0.72rem/1.4 var(--font-mono); color: var(--muted); }
+
   .status-dot {
     width: 7px;
     height: 7px;
@@ -734,9 +765,6 @@
     font-size: 0.74rem;
     color: var(--muted);
     white-space: nowrap;
-    max-width: 110px;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .manifest-row.is-ready .manifest-state {
     color: var(--ok);
@@ -947,8 +975,8 @@
   .status-line #status { margin: 0; }
   #percent { color: var(--muted); font-variant-numeric: tabular-nums; }
   .status-line:has(#status:empty) { display: none; }
-  #open-guide { color: var(--ink); }
-  #open-guide:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  #open-guide { background: var(--accent); border-color: var(--accent); color: #FFFFFF; padding: 12px 16px; }
+  #open-guide:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #FFFFFF; }
   input:disabled, select:disabled, button.secondary:disabled { cursor: not-allowed; opacity: 0.55; }
 
   .badge-warn { display: none; color: var(--warn); border: 1px solid var(--warn); }
@@ -985,7 +1013,7 @@
 
   /* Responsive */
   @media (max-width: 900px) {
-    .workspace, .guide-grid { grid-template-columns: minmax(0, 1fr); }
+    .workspace, .guide-grid, .overview { grid-template-columns: minmax(0, 1fr); }
     .output-panel { position: static; }
   }
 
@@ -995,17 +1023,47 @@
     .topbar-right { width: 100%; flex-wrap: wrap; justify-content: flex-end; }
     .view-tabs { order: 3; width: 100%; }
     .tab-btn { flex: 1; padding: 9px 8px; }
-    .card-path { display: none; }
     .tree li { grid-template-columns: 1fr; padding: 4px 0; }
     .row { flex-direction: column; align-items: stretch; }
     .segmented { width: 100%; }
     .seg-option { flex: 1; text-align: center; }
   }
 
+  /* Motion: short, and only where something opens, appears or changes state */
+  :root { interpolate-size: allow-keywords; } /* animates to height: auto; other browsers just snap open */
+  .card-body {
+    overflow: clip;
+    transition: height 0.26s cubic-bezier(0.2, 0, 0, 1), padding 0.26s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s, visibility 0.26s;
+  }
+  .card-more::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.22s cubic-bezier(0.2, 0, 0, 1), content-visibility 0.22s allow-discrete;
+  }
+  .card-more[open]::details-content { height: auto; }
+
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.8); } 60% { transform: scale(1.06); } }
+
+  #panel-build, #panel-guide { animation: fade 0.2s ease-out; } /* no transform: the mobile Create button is fixed */
+  .steps-list li { animation: rise 0.32s cubic-bezier(0.2, 0, 0, 1) backwards; }
+  .steps-list li:nth-child(2) { animation-delay: 0.05s; }
+  .steps-list li:nth-child(3) { animation-delay: 0.1s; }
+  .steps-list li:nth-child(4) { animation-delay: 0.15s; }
+  .steps-list li:nth-child(5) { animation-delay: 0.2s; }
+  .lang-menu { animation: rise 0.14s ease-out; }
+  .note, #open-guide, .status-line[data-state] { animation: rise 0.26s cubic-bezier(0.2, 0, 0, 1); }
+  .badge-ready, .badge-warn { animation: pop 0.28s ease-out; }
+  .manifest-row.is-ready .status-dot { animation: pop 0.28s ease-out; }
+  .drop-icon { transition: transform 0.2s ease-out, color 0.2s; }
+  .drop:hover .drop-icon, .drop:has(input.drag-over) .drop-icon, .drag-highlight .drop-icon { transform: translateY(-3px); color: var(--accent); }
+
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    *, *::before, *::after, .card-more::details-content {
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
     }
   }
 </style>
@@ -1021,8 +1079,8 @@
 
     <div class="topbar-right">
       <div class="view-tabs" role="tablist" aria-label="Installer sections">
-        <button type="button" class="tab-btn" role="tab" id="tab-btn-build" aria-selected="true" aria-controls="panel-build" data-i18n="tabBuild">1. Build Zip</button>
-        <button type="button" class="tab-btn" role="tab" id="tab-btn-guide" aria-selected="false" aria-controls="panel-guide" data-i18n="tabGuide">2. Switch Guide</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-build" aria-selected="true" aria-controls="panel-build" data-i18n="tabBuild">Build Zip</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-guide" aria-selected="false" aria-controls="panel-guide" data-i18n="tabGuide">Switch Guide</button>
       </div>
       <div class="lang-dropdown" id="lang-dropdown">
         <button type="button" class="lang-trigger" id="lang-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
@@ -1046,19 +1104,39 @@
 
   <!-- TAB 1: INSTALLER WORKSPACE -->
   <div id="panel-build" role="tabpanel" aria-labelledby="tab-btn-build">
+    <section class="overview">
+      <div>
+        <h2 data-i18n="needTitle">What you need</h2>
+        <ul>
+          <li data-i18n-html="need1">A Switch with <strong>Atmosphère</strong> that can already run homebrew</li>
+          <li data-i18n-html="need2">Your own copy of <strong>Forza Horizon</strong> (Xbox 360), as an <code>.iso</code> or extracted folder</li>
+          <li data-i18n-html="need3">About <strong>7.5 GB free</strong> on the SD card and <strong>15 GB</strong> on this computer</li>
+          <li data-i18n-html="need4">A computer with <strong>Chrome</strong> or <strong>Edge</strong></li>
+        </ul>
+      </div>
+      <div>
+        <h2 data-i18n="howTitle">How it works</h2>
+        <ol>
+          <li data-i18n-html="how1"><strong>Build your zip here.</strong> Pick your game file below. It is read on this computer and never uploaded.</li>
+          <li data-i18n-html="how2"><strong>Copy two things to the SD card:</strong> the FH1-nx program and the contents of your zip.</li>
+          <li data-i18n-html="how3"><strong>Start the game</strong> on your Switch. The Switch Guide tab shows steps 2 and 3.</li>
+        </ol>
+      </div>
+    </section>
     <div class="workspace">
       <!-- Left Column: Collapsible Accordions -->
       <div class="accordion-stack">
+        <h2 class="group-title" data-i18n="groupFirst">Start here</h2>
         <!-- Base Game (Expanded by default) -->
         <fieldset class="card is-open" data-step="game">
-          <legend class="sr-only">Base game (optional if packaging DLC / TU4 only)</legend>
+          <legend class="sr-only">Base game (needed for a first install)</legend>
           <button type="button" class="card-trigger" aria-expanded="true">
             <div class="card-head-left">
               <span class="card-title" id="game-name" data-i18n="gameTitle">Base game</span>
-              <span class="card-path">game_root/</span>
+              <span class="card-lead" data-i18n-html="gameLead">Choose your Forza Horizon disc image. This is all you need for a first install.</span>
             </div>
             <div class="card-head-right">
-              <span class="badge badge-optional" data-i18n="badgeOptional">Optional</span>
+              <span class="badge badge-optional badge-first" data-i18n="badgeFirst">First install</span>
               <span class="badge badge-ready" data-i18n="badgeReady">Ready</span>
               <span class="badge badge-warn" data-i18n="badgeCheck">Check</span>
               <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -1067,7 +1145,7 @@
 
           <div class="card-body">
             <div class="card-body-top">
-              <p class="card-desc" data-i18n-html="gameDesc">USA or European retail disc (<code>MS-2505</code>) as an <code>.iso</code> or extracted folder containing <code>default.xex</code> and <code>media</code>. The Europe/Asia disc includes Russian voice acting.</p>
+              <details class="card-more"><summary data-i18n="whichFiles">Which files work?</summary><p class="card-desc" data-i18n-html="gameDesc">USA or European retail disc (<code>MS-2505</code>) as an <code>.iso</code> or extracted folder containing <code>default.xex</code> and <code>media</code>. The Europe/Asia disc includes Russian voice acting.</p></details>
               <div class="segmented" role="radiogroup" aria-label="Base game source format">
                 <label class="seg-option">
                   <input type="radio" name="kind" value="iso" checked>
@@ -1096,13 +1174,14 @@
           </div>
         </fieldset>
 
+        <h2 class="group-title" data-i18n="groupExtras">Extras: skip these if it is your first time</h2>
         <!-- Title Update 4 (Collapsed by default) -->
         <fieldset class="card" data-step="tu4">
           <legend class="sr-only">Title Update 4 (optional)</legend>
           <button type="button" class="card-trigger" aria-expanded="false">
             <div class="card-head-left">
               <span class="card-title" id="tu4-name" data-i18n="tu4Title">Title Update 4</span>
-              <span class="card-path">title-update-v4/</span>
+              <span class="card-lead" data-i18n-html="tu4Lead">Official game update. Only useful if your FH1-nx release includes <code>fh1nx_v4.nro</code>.</span>
             </div>
             <div class="card-head-right">
               <span class="badge badge-optional" data-i18n="badgeOptional">Optional</span>
@@ -1114,7 +1193,7 @@
 
           <div class="card-body">
             <div class="card-body-top">
-              <p class="card-desc" data-i18n-html="tu4Desc">Official Xbox 360 Title Update 4 (<code>4000D145</code>): raw STFS package, <code>.zip</code> archive, or extracted folder with <code>default.xexp</code>, <code>media.zip</code>, and facade patches. Required for <code>fh1nx_v4.nro</code> and the 1000 Club Expansion.</p>
+              <details class="card-more"><summary data-i18n="whichFiles">Which files work?</summary><p class="card-desc" data-i18n-html="tu4Desc">Official Xbox 360 Title Update 4 (<code>4000D145</code>): raw STFS package, <code>.zip</code> archive, or extracted folder with <code>default.xexp</code>, <code>media.zip</code>, and facade patches. Required for <code>fh1nx_v4.nro</code> and the 1000 Club Expansion.</p></details>
               <div class="segmented" role="radiogroup" aria-label="Title Update 4 source format">
                 <label class="seg-option">
                   <input type="radio" name="tu4-kind" value="file" checked>
@@ -1149,7 +1228,7 @@
           <button type="button" class="card-trigger" aria-expanded="false">
             <div class="card-head-left">
               <span class="card-title" id="dlc-name" data-i18n="dlcTitle">DLC packs</span>
-              <span class="card-path">dlc/</span>
+              <span class="card-lead" data-i18n-html="dlcLead">Extra cars and events you own from the Xbox 360 Marketplace.</span>
             </div>
             <div class="card-head-right">
               <span class="badge badge-optional" data-i18n="badgeOptional">Optional</span>
@@ -1161,7 +1240,7 @@
 
           <div class="card-body">
             <div class="card-body-top">
-              <p class="card-desc" data-i18n-html="dlcDesc">One or more Xbox 360 Marketplace STFS packages, <code>.zip</code> archives containing them, or an extracted <code>4D5309C9</code> folder. Verified and unpacked with exact <code>.header</code> metadata (known corrupt Rally dumps are automatically rejected).</p>
+              <details class="card-more"><summary data-i18n="whichFiles">Which files work?</summary><p class="card-desc" data-i18n-html="dlcDesc">One or more Xbox 360 Marketplace STFS packages, <code>.zip</code> archives containing them, or an extracted <code>4D5309C9</code> folder. Verified and unpacked with exact <code>.header</code> metadata (known corrupt Rally dumps are automatically rejected).</p></details>
               <div class="segmented" role="radiogroup" aria-label="DLC source format">
                 <label class="seg-option">
                   <input type="radio" name="dlc-kind" value="files" checked>
@@ -1196,7 +1275,7 @@
           <button type="button" class="card-trigger" aria-expanded="false">
             <div class="card-head-left">
               <span class="card-title" id="lsfg-name" data-i18n="lsfgTitle">LSFG frame generation</span>
-              <span class="card-path">lsfg/Cache/</span>
+              <span class="card-lead" data-i18n-html="lsfgLead">Smoother motion by adding frames. Needs <code>Lossless.dll</code> from the paid PC app Lossless Scaling.</span>
             </div>
             <div class="card-head-right">
               <span class="badge badge-optional" data-i18n="badgeOptional">Optional</span>
@@ -1255,36 +1334,36 @@
               <button type="button" class="manifest-row" data-target="game">
                 <span class="manifest-left">
                   <span class="status-dot"></span>
-                  <span>game_root/</span>
+                  <span class="manifest-name"><span data-i18n="gameTitle">Base game</span><small>game_root/</small></span>
                 </span>
-                <span class="manifest-state">—</span>
+                <span class="manifest-state">Not added</span>
               </button>
             </li>
             <li>
               <button type="button" class="manifest-row" data-target="tu4">
                 <span class="manifest-left">
                   <span class="status-dot"></span>
-                  <span>title-update-v4/</span>
+                  <span class="manifest-name"><span data-i18n="tu4Title">Title Update 4</span><small>title-update-v4/</small></span>
                 </span>
-                <span class="manifest-state">—</span>
+                <span class="manifest-state">Not added</span>
               </button>
             </li>
             <li>
               <button type="button" class="manifest-row" data-target="dlc">
                 <span class="manifest-left">
                   <span class="status-dot"></span>
-                  <span>dlc/</span>
+                  <span class="manifest-name"><span data-i18n="dlcTitle">DLC packs</span><small>dlc/</small></span>
                 </span>
-                <span class="manifest-state">—</span>
+                <span class="manifest-state">Not added</span>
               </button>
             </li>
             <li>
               <button type="button" class="manifest-row" data-target="lsfg">
                 <span class="manifest-left">
                   <span class="status-dot"></span>
-                  <span>lsfg/Cache/</span>
+                  <span class="manifest-name"><span data-i18n="lsfgTitle">LSFG frame generation</span><small>lsfg/Cache/</small></span>
                 </span>
-                <span class="manifest-state">—</span>
+                <span class="manifest-state">Not added</span>
               </button>
             </li>
           </ul>
@@ -1310,15 +1389,23 @@
         <ol class="steps-list">
           <li>
             <span class="idx">1</span>
-            <div data-i18n-html="step1">Download the latest <code>fh1-nx-vX.Y.Z.zip</code> from the <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">releases page</a> and extract it into <code>sdmc:/switch/</code>.</div>
+            <div data-i18n-html="step1"><strong>Download the program.</strong> Get the newest FH1-nx <code>.zip</code> from the <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">releases page</a> (under Assets) and extract it on your computer.</div>
           </li>
           <li>
             <span class="idx">2</span>
-            <div data-i18n-html="step2">Extract your generated zip (<code>fh1-nx.zip</code> or <code>fh1-nx-addons.zip</code>) into <code>sdmc:/switch/</code> as well (this order matters only with LSFG enabled: this page's <code>fh1nx.toml</code> then wins).</div>
+            <div data-i18n-html="step2"><strong>Check the folder name.</strong> The extracted folder must be called <code>fh1-nx</code>. If it has another name, such as <code>fh1-nx-test</code>, rename it, or the game will not find your files.</div>
           </li>
           <li>
             <span class="idx">3</span>
-            <div data-i18n-html="step3">Launch via <strong>Title Override</strong> (hold <code>R</code> while opening any installed game) or a forwarder configured with a <strong>39-bit address space</strong>.</div>
+            <div data-i18n-html="step3"><strong>Extract the zip you made here</strong> (<code>fh1-nx.zip</code> or <code>fh1-nx-addons.zip</code>) on your computer, in a different place. It also contains a folder called <code>fh1-nx</code>.</div>
+          </li>
+          <li>
+            <span class="idx">4</span>
+            <div data-i18n-html="step4"><strong>Copy both to the SD card.</strong> Put the program's <code>fh1-nx</code> folder in the card's <code>switch</code> folder first, then yours. If asked, choose to merge the folders, not to replace the whole folder.</div>
+          </li>
+          <li>
+            <span class="idx">5</span>
+            <div data-i18n-html="step5"><strong>Start the game.</strong> On the Switch, hold <code>R</code> while opening any installed game until the homebrew menu appears, then choose FH1-nx. A forwarder also works if it is set to a <strong>39-bit address space</strong>.</div>
           </li>
         </ol>
 
@@ -1344,7 +1431,7 @@
           <p class="t-group" data-i18n="fromRelease">From the release zip</p>
           <ul>
             <li><span class="t-file">fh1nx.nro</span><span class="t-note">base disc build</span></li>
-            <li><span class="t-file">fh1nx_v4.nro</span><span class="t-note">optional TU4 build</span></li>
+            <li><span class="t-file">fh1nx_v4.nro</span><span class="t-note">TU4 build (not in every release)</span></li>
             <li><span class="t-file">deko3d_glsl.bin</span><span class="t-note">shaders</span></li>
             <li><span class="t-file">fh1_shaders.nfsspv</span><span class="t-note">shaders</span></li>
             <li><span class="t-file">shadercache_dksh.bin</span><span class="t-note">compiled Switch shaders</span></li>
@@ -1442,6 +1529,29 @@
     // Complete 11-language i18n dictionary
     const I18N = {
       en: {
+        needTitle: "What you need",
+        need1: "A Switch with <strong>Atmosphère</strong> that can already run homebrew",
+        need2: "Your own copy of <strong>Forza Horizon</strong> (Xbox 360), as an <code>.iso</code> or extracted folder",
+        need3: "About <strong>7.5 GB free</strong> on the SD card and <strong>15 GB</strong> on this computer",
+        need4: "A computer with <strong>Chrome</strong> or <strong>Edge</strong>",
+        howTitle: "How it works",
+        how1: "<strong>Build your zip here.</strong> Pick your game file below. It is read on this computer and never uploaded.",
+        how2: "<strong>Copy two things to the SD card:</strong> the FH1-nx program and the contents of your zip.",
+        how3: "<strong>Start the game</strong> on your Switch. The Switch Guide tab shows steps 2 and 3.",
+        groupFirst: "Start here",
+        groupExtras: "Extras: skip these if it is your first time",
+        badgeFirst: "First install",
+        notAdded: "Not added",
+        whichFiles: "Which files work?",
+        gameLead: "Choose your Forza Horizon disc image. This is all you need for a first install.",
+        tu4Lead: "Official game update. Only useful if your FH1-nx release includes <code>fh1nx_v4.nro</code>.",
+        dlcLead: "Extra cars and events you own from the Xbox 360 Marketplace.",
+        lsfgLead: "Smoother motion by adding frames. Needs <code>Lossless.dll</code> from the paid PC app Lossless Scaling.",
+        step1: "<strong>Download the program.</strong> Get the newest FH1-nx <code>.zip</code> from the <a href=\"https://github.com/KazekiKitten/fh1-nx/releases\" target=\"_blank\" rel=\"noopener\">releases page</a> (under Assets) and extract it on your computer.",
+        step2: "<strong>Check the folder name.</strong> The extracted folder must be called <code>fh1-nx</code>. If it has another name, such as <code>fh1-nx-test</code>, rename it, or the game will not find your files.",
+        step3: "<strong>Extract the zip you made here</strong> (<code>fh1-nx.zip</code> or <code>fh1-nx-addons.zip</code>) on your computer, in a different place. It also contains a folder called <code>fh1-nx</code>.",
+        step4: "<strong>Copy both to the SD card.</strong> Put the program's <code>fh1-nx</code> folder in the card's <code>switch</code> folder first, then yours. If asked, choose to merge the folders, not to replace the whole folder.",
+        step5: "<strong>Start the game.</strong> On the Switch, hold <code>R</code> while opening any installed game until the homebrew menu appears, then choose FH1-nx. A forwarder also works if it is set to a <strong>39-bit address space</strong>.",
         chooseFile: "Choose a file",
         chooseFiles: "Choose files",
         chooseFolder: "Choose a folder",
@@ -1467,15 +1577,15 @@
         working: "Working…",
         waitingLsfg: "Waiting for the LSFG cache…",
         lsfgSkipped: "LSFG cache was not prepared; building the zip without it.",
-        done: "Done. Extract the release zip, then {name}, into sdmc:/switch/.",
+        done: "{name} is ready. Open the Switch Guide for the next steps.",
         failed: "Something went wrong. See the log below.",
         downloadStarted: "Download started: {name} ({size})",
         noHelper: "The download helper is not running. Reload the page (F5) and try again.",
         helperSilent: "The download helper did not answer. Reload the page (F5) and try again.",
         appTitle: 'FH1-nx Installer',
         appSub: 'Builds SD folders from your own copies · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">GitHub Releases</a>',
-        tabBuild: '1. Build Zip',
-        tabGuide: '2. Switch Guide',
+        tabBuild: 'Build Zip',
+        tabGuide: 'Switch Guide',
         themeLight: 'Light',
         themeDark: 'Dark',
         notice: '<strong>Official sources only:</strong> this page and <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx is free and never includes game files; paid or pre-bundled NSPs are unofficial repacks.',
@@ -1509,9 +1619,6 @@
         createZip: 'Create fh1-nx.zip',
         createAddons: 'Create fh1-nx-addons.zip',
         streamHint: 'Keep this tab open while downloading. Works best in Chrome or Edge on desktop.',
-        step1: 'Download the latest <code>fh1-nx-vX.Y.Z.zip</code> from the <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">releases page</a> and extract it into <code>sdmc:/switch/</code>.',
-        step2: 'Extract your generated zip (<code>fh1-nx.zip</code> or <code>fh1-nx-addons.zip</code>) into <code>sdmc:/switch/</code> as well (this order matters only with LSFG enabled: this page\'s <code>fh1nx.toml</code> then wins).',
-        step3: 'Launch via <strong>Title Override</strong> (hold <code>R</code> while opening any installed game) or a forwarder configured with a <strong>39-bit address space</strong>.',
         callout1Title: 'Avoid album / applet mode',
         callout1Body: 'Applet mode does not provide enough memory to run FH1-nx. Always use Title Override or a 39-bit forwarder.',
         callout2Title: 'Managing & importing DLC',
@@ -1523,6 +1630,29 @@
         footerSource: 'Source: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
       },
       zh: {
+        needTitle: "准备工作",
+        need1: "已安装 <strong>Atmosphère</strong> 且能运行自制软件的 Switch",
+        need2: "你自己的 <strong>Forza Horizon</strong>（Xbox 360）：<code>.iso</code> 或已解压的文件夹",
+        need3: "SD 卡约 <strong>7.5 GB 可用空间</strong>，电脑上约 <strong>15 GB</strong>",
+        need4: "装有 <strong>Chrome</strong> 或 <strong>Edge</strong> 的电脑",
+        howTitle: "安装流程",
+        how1: "<strong>在此生成压缩包。</strong>在下方选择游戏文件。文件只在本机读取，绝不会上传。",
+        how2: "<strong>将两样东西复制到 SD 卡：</strong>FH1-nx 程序和你的压缩包内容。",
+        how3: "<strong>在 Switch 上启动游戏。</strong>第 2、3 步详见“Switch 指南”标签页。",
+        groupFirst: "从这里开始",
+        groupExtras: "附加内容：首次安装可跳过",
+        badgeFirst: "首次安装",
+        notAdded: "未添加",
+        whichFiles: "支持哪些文件？",
+        gameLead: "选择你的 Forza Horizon 光盘镜像。首次安装只需要这一项。",
+        tu4Lead: "官方游戏更新。仅当你的 FH1-nx 发行版包含 <code>fh1nx_v4.nro</code> 时才有用。",
+        dlcLead: "你在 Xbox 360 商店拥有的额外车辆和赛事。",
+        lsfgLead: "通过插入帧让画面更流畅。需要付费 PC 软件 Lossless Scaling 中的 <code>Lossless.dll</code>。",
+        step1: "<strong>下载程序。</strong>从 <a href=\"https://github.com/KazekiKitten/fh1-nx/releases\" target=\"_blank\" rel=\"noopener\">Releases 页面</a>（Assets 下）获取最新的 FH1-nx <code>.zip</code>，并在电脑上解压。",
+        step2: "<strong>检查文件夹名称。</strong>解压出的文件夹必须名为 <code>fh1-nx</code>。如果是其他名称（例如 <code>fh1-nx-test</code>），请重命名，否则游戏找不到你的文件。",
+        step3: "<strong>解压在此生成的压缩包</strong>（<code>fh1-nx.zip</code> 或 <code>fh1-nx-addons.zip</code>），在电脑上另选一个位置。其中也有一个名为 <code>fh1-nx</code> 的文件夹。",
+        step4: "<strong>将两者复制到 SD 卡。</strong>先把程序的 <code>fh1-nx</code> 文件夹放入 SD 卡的 <code>switch</code> 文件夹，再放入你的。如有提示，请选择合并文件夹，不要替换整个文件夹。",
+        step5: "<strong>启动游戏。</strong>在 Switch 上按住 <code>R</code> 打开任意已安装的游戏，直到出现自制软件菜单，然后选择 FH1-nx。也可使用设置为 <strong>39-bit 地址空间</strong> 的 forwarder。",
         chooseFile: "选择文件",
         chooseFiles: "选择文件（可多选）",
         chooseFolder: "选择文件夹",
@@ -1548,15 +1678,15 @@
         working: "处理中…",
         waitingLsfg: "正在等待 LSFG 缓存…",
         lsfgSkipped: "LSFG 缓存未生成，将在不含缓存的情况下打包。",
-        done: "完成。请先解压发行版压缩包，再将 {name} 解压到 sdmc:/switch/。",
+        done: "{name} 已生成。请打开 Switch 指南查看后续步骤。",
         failed: "出错了，请查看下方日志。",
         downloadStarted: "开始下载：{name}（{size}）",
         noHelper: "下载助手未运行。请刷新页面（F5）后重试。",
         helperSilent: "下载助手无响应。请刷新页面（F5）后重试。",
         appTitle: 'FH1-nx 安装器',
         appSub: '使用你自己的正版备份构建 SD 卡文件夹 · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">GitHub Releases</a>',
-        tabBuild: '1. 生成压缩包',
-        tabGuide: '2. Switch 指南',
+        tabBuild: '生成压缩包',
+        tabGuide: 'Switch 指南',
         themeLight: '浅色',
         themeDark: '深色',
         notice: '<strong>仅限官方渠道：</strong>本页面与 <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>。FH1-nx 完全免费且不包含游戏文件；付费或内置游戏的 NSP 均为非官方打包。',
@@ -1590,9 +1720,6 @@
         createZip: '生成 fh1-nx.zip',
         createAddons: '生成 fh1-nx-addons.zip',
         streamHint: '下载期间请保持此标签页打开。建议在桌面端 Chrome 或 Edge 中使用。',
-        step1: '从 <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Releases 页面</a> 下载最新的 <code>fh1-nx-vX.Y.Z.zip</code> 并解压到 <code>sdmc:/switch/</code>。',
-        step2: '将生成的压缩包（<code>fh1-nx.zip</code> 或 <code>fh1-nx-addons.zip</code>）同样解压到 <code>sdmc:/switch/</code>（仅在启用 LSFG 时顺序重要，以确保覆盖 <code>fh1nx.toml</code>）。',
-        step3: '通过 <strong>Title Override</strong>（按住 <code>R</code> 打开任意已安装游戏）或配置了 <strong>39-bit 地址空间</strong> 的桌面快捷方式启动。',
         callout1Title: '避免使用相册 / Applet 模式',
         callout1Body: 'Applet 模式内存不足以运行 FH1-nx。请务必使用 Title Override 或 39-bit 快捷方式。',
         callout2Title: '管理与导入 DLC',
@@ -1604,6 +1731,29 @@
         footerSource: '源码：<a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
       },
       ru: {
+        needTitle: "Что понадобится",
+        need1: "Switch с <strong>Atmosphère</strong>, на котором уже запускается homebrew",
+        need2: "Ваша копия <strong>Forza Horizon</strong> (Xbox 360): <code>.iso</code> или распакованная папка",
+        need3: "Около <strong>7,5 ГБ свободно</strong> на SD-карте и <strong>15 ГБ</strong> на компьютере",
+        need4: "Компьютер с <strong>Chrome</strong> или <strong>Edge</strong>",
+        howTitle: "Как это работает",
+        how1: "<strong>Соберите архив здесь.</strong> Выберите файл игры ниже. Он читается на этом компьютере и никуда не загружается.",
+        how2: "<strong>Скопируйте на SD-карту две вещи:</strong> программу FH1-nx и содержимое вашего архива.",
+        how3: "<strong>Запустите игру</strong> на Switch. Шаги 2 и 3 описаны на вкладке «Гайд для Switch».",
+        groupFirst: "Начните здесь",
+        groupExtras: "Дополнения: при первой установке пропустите",
+        badgeFirst: "Первая установка",
+        notAdded: "Не добавлено",
+        whichFiles: "Какие файлы подходят?",
+        gameLead: "Выберите образ диска Forza Horizon. Для первой установки больше ничего не нужно.",
+        tu4Lead: "Официальное обновление игры. Нужно, только если в вашем релизе FH1-nx есть <code>fh1nx_v4.nro</code>.",
+        dlcLead: "Дополнительные машины и события, купленные вами в Xbox 360 Marketplace.",
+        lsfgLead: "Более плавная картинка за счёт добавленных кадров. Нужен <code>Lossless.dll</code> из платной программы Lossless Scaling для ПК.",
+        step1: "<strong>Скачайте программу.</strong> Возьмите новейший <code>.zip</code> FH1-nx со <a href=\"https://github.com/KazekiKitten/fh1-nx/releases\" target=\"_blank\" rel=\"noopener\">страницы релизов</a> (раздел Assets) и распакуйте на компьютере.",
+        step2: "<strong>Проверьте имя папки.</strong> Распакованная папка должна называться <code>fh1-nx</code>. Если имя другое, например <code>fh1-nx-test</code>, переименуйте её, иначе игра не найдёт ваши файлы.",
+        step3: "<strong>Распакуйте архив, созданный здесь</strong> (<code>fh1-nx.zip</code> или <code>fh1-nx-addons.zip</code>), на компьютере в другое место. В нём тоже есть папка <code>fh1-nx</code>.",
+        step4: "<strong>Скопируйте обе на SD-карту.</strong> Сначала поместите папку <code>fh1-nx</code> программы в папку <code>switch</code> на карте, затем свою. Если появится вопрос, выберите слияние папок, а не замену всей папки.",
+        step5: "<strong>Запустите игру.</strong> На Switch удерживайте <code>R</code>, открывая любую установленную игру, пока не появится меню homebrew, затем выберите FH1-nx. Подойдёт и форвардер с <strong>39-битным адресным пространством</strong>.",
         chooseFile: "Выбрать файл",
         chooseFiles: "Выбрать файлы",
         chooseFolder: "Выбрать папку",
@@ -1629,15 +1779,15 @@
         working: "Обработка…",
         waitingLsfg: "Ожидание кэша LSFG…",
         lsfgSkipped: "Кэш LSFG не готов; архив будет собран без него.",
-        done: "Готово. Распакуйте в sdmc:/switch/ сначала релиз, затем {name}.",
+        done: "Архив {name} готов. Дальнейшие шаги смотрите в гайде для Switch.",
         failed: "Что-то пошло не так. Смотрите журнал ниже.",
         downloadStarted: "Загрузка началась: {name} ({size})",
         noHelper: "Помощник загрузки не запущен. Обновите страницу (F5).",
         helperSilent: "Помощник загрузки не отвечает. Обновите страницу (F5).",
         appTitle: 'Установщик FH1-nx',
         appSub: 'Собирает папки для SD из ваших копий · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Релизы GitHub</a>',
-        tabBuild: '1. Сборка Zip',
-        tabGuide: '2. Гайд для Switch',
+        tabBuild: 'Сборка Zip',
+        tabGuide: 'Гайд для Switch',
         themeLight: 'Светлая',
         themeDark: 'Тёмная',
         notice: '<strong>Только официальные источники:</strong> эта страница и <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx бесплатен и не содержит файлов игры; платные или готовые NSP — неофициальные репаки.',
@@ -1671,9 +1821,6 @@
         createZip: 'Создать fh1-nx.zip',
         createAddons: 'Создать fh1-nx-addons.zip',
         streamHint: 'Не закрывайте вкладку во время загрузки. Лучше всего работает в Chrome или Edge на ПК.',
-        step1: 'Скачайте последний <code>fh1-nx-vX.Y.Z.zip</code> со <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">страницы релизов</a> и распакуйте в <code>sdmc:/switch/</code>.',
-        step2: 'Распакуйте созданный архив (<code>fh1-nx.zip</code> или <code>fh1-nx-addons.zip</code>) также в <code>sdmc:/switch/</code> (порядок важен только с LSFG, чтобы применился <code>fh1nx.toml</code>).',
-        step3: 'Запускайте через <strong>Title Override</strong> (удерживайте <code>R</code> при запуске любой игры) или форвардер с <strong>39-битным адресным пространством</strong>.',
         callout1Title: 'Избегайте режима альбома / апплета',
         callout1Body: 'В режиме апплета недостаточно памяти для FH1-nx. Всегда используйте Title Override или 39-битный форвардер.',
         callout2Title: 'Управление и импорт DLC',
@@ -1685,6 +1832,29 @@
         footerSource: 'Исходный код: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
       },
       es: {
+        needTitle: "Qué necesitas",
+        need1: "Una Switch con <strong>Atmosphère</strong> que ya ejecute homebrew",
+        need2: "Tu propia copia de <strong>Forza Horizon</strong> (Xbox 360), en <code>.iso</code> o carpeta extraída",
+        need3: "Unos <strong>7,5 GB libres</strong> en la tarjeta SD y <strong>15 GB</strong> en este ordenador",
+        need4: "Un ordenador con <strong>Chrome</strong> o <strong>Edge</strong>",
+        howTitle: "Cómo funciona",
+        how1: "<strong>Crea tu zip aquí.</strong> Elige abajo el archivo del juego. Se lee en este ordenador y nunca se sube.",
+        how2: "<strong>Copia dos cosas a la tarjeta SD:</strong> el programa FH1-nx y el contenido de tu zip.",
+        how3: "<strong>Inicia el juego</strong> en tu Switch. La pestaña Guía Switch explica los pasos 2 y 3.",
+        groupFirst: "Empieza aquí",
+        groupExtras: "Extras: sáltatelos si es tu primera vez",
+        badgeFirst: "Primera instalación",
+        notAdded: "Sin añadir",
+        whichFiles: "¿Qué archivos sirven?",
+        gameLead: "Elige la imagen de disco de Forza Horizon. Es lo único que necesitas para la primera instalación.",
+        tu4Lead: "Actualización oficial del juego. Solo sirve si tu versión de FH1-nx incluye <code>fh1nx_v4.nro</code>.",
+        dlcLead: "Coches y eventos extra que tengas de Xbox 360 Marketplace.",
+        lsfgLead: "Más fluidez añadiendo fotogramas. Necesita <code>Lossless.dll</code> de Lossless Scaling, una aplicación de pago para PC.",
+        step1: "<strong>Descarga el programa.</strong> Consigue el <code>.zip</code> más reciente de FH1-nx en la <a href=\"https://github.com/KazekiKitten/fh1-nx/releases\" target=\"_blank\" rel=\"noopener\">página de lanzamientos</a> (en Assets) y extráelo en tu ordenador.",
+        step2: "<strong>Comprueba el nombre de la carpeta.</strong> La carpeta extraída debe llamarse <code>fh1-nx</code>. Si tiene otro nombre, como <code>fh1-nx-test</code>, cámbialo o el juego no encontrará tus archivos.",
+        step3: "<strong>Extrae el zip que creaste aquí</strong> (<code>fh1-nx.zip</code> o <code>fh1-nx-addons.zip</code>) en tu ordenador, en otro lugar. También contiene una carpeta llamada <code>fh1-nx</code>.",
+        step4: "<strong>Copia ambas a la tarjeta SD.</strong> Pon primero la carpeta <code>fh1-nx</code> del programa en la carpeta <code>switch</code> de la tarjeta y luego la tuya. Si te pregunta, elige combinar las carpetas, no reemplazar la carpeta entera.",
+        step5: "<strong>Inicia el juego.</strong> En la Switch, mantén <code>R</code> al abrir cualquier juego instalado hasta que aparezca el menú homebrew y elige FH1-nx. También sirve un forwarder con <strong>espacio de direcciones de 39 bits</strong>.",
         chooseFile: "Elegir archivo",
         chooseFiles: "Elegir archivos",
         chooseFolder: "Elegir carpeta",
@@ -1710,15 +1880,15 @@
         working: "Procesando…",
         waitingLsfg: "Esperando la caché LSFG…",
         lsfgSkipped: "No se preparó la caché LSFG; el zip se crea sin ella.",
-        done: "Listo. Extrae en sdmc:/switch/ el zip de la release y luego {name}.",
+        done: "{name} está listo. Abre la Guía Switch para ver los siguientes pasos.",
         failed: "Algo salió mal. Revisa el registro.",
         downloadStarted: "Descarga iniciada: {name} ({size})",
         noHelper: "El asistente de descarga no está activo. Recarga (F5).",
         helperSilent: "El asistente de descarga no respondió. Recarga (F5).",
         appTitle: 'Instalador FH1-nx',
         appSub: 'Crea carpetas para SD desde tus copias · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Lanzamientos en GitHub</a>',
-        tabBuild: '1. Crear Zip',
-        tabGuide: '2. Guía Switch',
+        tabBuild: 'Crear Zip',
+        tabGuide: 'Guía Switch',
         themeLight: 'Claro',
         themeDark: 'Oscuro',
         notice: '<strong>Solo fuentes oficiales:</strong> esta página y <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx es gratis y nunca incluye archivos del juego; los NSP de pago o preempaquetados no son oficiales.',
@@ -1752,9 +1922,6 @@
         createZip: 'Crear fh1-nx.zip',
         createAddons: 'Crear fh1-nx-addons.zip',
         streamHint: 'Mantén esta pestaña abierta durante la descarga. Funciona mejor en Chrome o Edge de escritorio.',
-        step1: 'Descarga el último <code>fh1-nx-vX.Y.Z.zip</code> desde la <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">página de lanzamientos</a> y extráelo en <code>sdmc:/switch/</code>.',
-        step2: 'Extrae también tu zip generado (<code>fh1-nx.zip</code> o <code>fh1-nx-addons.zip</code>) en <code>sdmc:/switch/</code> (el orden solo importa con LSFG activado para que prevalezca <code>fh1nx.toml</code>).',
-        step3: 'Inicia mediante <strong>Title Override</strong> (mantén <code>R</code> al abrir cualquier juego instalado) o un forwarder con <strong>espacio de direcciones de 39 bits</strong>.',
         callout1Title: 'Evita el modo álbum / applet',
         callout1Body: 'El modo applet no tiene suficiente memoria para FH1-nx. Usa siempre Title Override o un forwarder de 39 bits.',
         callout2Title: 'Gestionar e importar DLC',
@@ -1766,6 +1933,29 @@
         footerSource: 'Código fuente: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
       },
       pt: {
+        needTitle: "O que você precisa",
+        need1: "Um Switch com <strong>Atmosphère</strong> que já rode homebrew",
+        need2: "Sua própria cópia de <strong>Forza Horizon</strong> (Xbox 360), em <code>.iso</code> ou pasta extraída",
+        need3: "Cerca de <strong>7,5 GB livres</strong> no cartão SD e <strong>15 GB</strong> neste computador",
+        need4: "Um computador com <strong>Chrome</strong> ou <strong>Edge</strong>",
+        howTitle: "Como funciona",
+        how1: "<strong>Crie seu zip aqui.</strong> Escolha o arquivo do jogo abaixo. Ele é lido neste computador e nunca é enviado.",
+        how2: "<strong>Copie duas coisas para o cartão SD:</strong> o programa FH1-nx e o conteúdo do seu zip.",
+        how3: "<strong>Inicie o jogo</strong> no Switch. A aba Guia Switch mostra os passos 2 e 3.",
+        groupFirst: "Comece aqui",
+        groupExtras: "Extras: pule se for sua primeira vez",
+        badgeFirst: "Primeira instalação",
+        notAdded: "Não adicionado",
+        whichFiles: "Quais arquivos funcionam?",
+        gameLead: "Escolha a imagem de disco do Forza Horizon. É tudo de que você precisa na primeira instalação.",
+        tu4Lead: "Atualização oficial do jogo. Só é útil se a sua versão do FH1-nx incluir <code>fh1nx_v4.nro</code>.",
+        dlcLead: "Carros e eventos extras que você possui da Xbox 360 Marketplace.",
+        lsfgLead: "Mais fluidez com quadros adicionais. Precisa do <code>Lossless.dll</code> do Lossless Scaling, um app pago para PC.",
+        step1: "<strong>Baixe o programa.</strong> Pegue o <code>.zip</code> mais recente do FH1-nx na <a href=\"https://github.com/KazekiKitten/fh1-nx/releases\" target=\"_blank\" rel=\"noopener\">página de lançamentos</a> (em Assets) e extraia no computador.",
+        step2: "<strong>Confira o nome da pasta.</strong> A pasta extraída deve se chamar <code>fh1-nx</code>. Se tiver outro nome, como <code>fh1-nx-test</code>, renomeie, ou o jogo não encontrará seus arquivos.",
+        step3: "<strong>Extraia o zip criado aqui</strong> (<code>fh1-nx.zip</code> ou <code>fh1-nx-addons.zip</code>) no computador, em outro lugar. Ele também contém uma pasta chamada <code>fh1-nx</code>.",
+        step4: "<strong>Copie as duas para o cartão SD.</strong> Coloque primeiro a pasta <code>fh1-nx</code> do programa na pasta <code>switch</code> do cartão, depois a sua. Se perguntar, escolha mesclar as pastas, não substituir a pasta inteira.",
+        step5: "<strong>Inicie o jogo.</strong> No Switch, segure <code>R</code> ao abrir qualquer jogo instalado até aparecer o menu homebrew e escolha FH1-nx. Um forwarder com <strong>espaço de endereço de 39 bits</strong> também funciona.",
         chooseFile: "Escolher arquivo",
         chooseFiles: "Escolher arquivos",
         chooseFolder: "Escolher pasta",
@@ -1791,15 +1981,15 @@
         working: "Processando…",
         waitingLsfg: "Aguardando o cache LSFG…",
         lsfgSkipped: "Cache LSFG não preparado; criando o zip sem ele.",
-        done: "Pronto. Extraia em sdmc:/switch/ o zip da release e depois {name}.",
+        done: "{name} está pronto. Abra o Guia Switch para ver os próximos passos.",
         failed: "Algo deu errado. Veja o log abaixo.",
         downloadStarted: "Download iniciado: {name} ({size})",
         noHelper: "O auxiliar de download não está ativo. Recarregue (F5).",
         helperSilent: "O auxiliar de download não respondeu. Recarregue (F5).",
         appTitle: 'Instalador FH1-nx',
         appSub: 'Cria pastas do SD a partir das suas cópias · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Lançamentos GitHub</a>',
-        tabBuild: '1. Criar Zip',
-        tabGuide: '2. Guia Switch',
+        tabBuild: 'Criar Zip',
+        tabGuide: 'Guia Switch',
         themeLight: 'Claro',
         themeDark: 'Escuro',
         notice: '<strong>Apenas fontes oficiais:</strong> esta página e <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. O FH1-nx é gratuito e nunca inclui arquivos do jogo; NSPs pagos ou pré-empacotados não são oficiais.',
@@ -1833,9 +2023,6 @@
         createZip: 'Criar fh1-nx.zip',
         createAddons: 'Criar fh1-nx-addons.zip',
         streamHint: 'Mantenha esta aba aberta durante o download. Funciona melhor no Chrome ou Edge no desktop.',
-        step1: 'Baixe o <code>fh1-nx-vX.Y.Z.zip</code> mais recente na <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">página de lançamentos</a> e extraia em <code>sdmc:/switch/</code>.',
-        step2: 'Extraia também o zip gerado (<code>fh1-nx.zip</code> ou <code>fh1-nx-addons.zip</code>) em <code>sdmc:/switch/</code> (a ordem só importa com LSFG ativado para manter o <code>fh1nx.toml</code>).',
-        step3: 'Inicie via <strong>Title Override</strong> (segure <code>R</code> ao abrir qualquer jogo instalado) ou um forwarder com <strong>espaço de endereço de 39 bits</strong>.',
         callout1Title: 'Evite o modo álbum / applet',
         callout1Body: 'O modo applet não tem memória suficiente para o FH1-nx. Use sempre Title Override ou um forwarder de 39 bits.',
         callout2Title: 'Gerenciar e importar DLC',
@@ -1847,6 +2034,29 @@
         footerSource: 'Código-fonte: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
       },
       de: {
+        needTitle: "Was du brauchst",
+        need1: "Eine Switch mit <strong>Atmosphère</strong>, auf der Homebrew bereits läuft",
+        need2: "Deine eigene Kopie von <strong>Forza Horizon</strong> (Xbox 360) als <code>.iso</code> oder entpackter Ordner",
+        need3: "Etwa <strong>7,5 GB frei</strong> auf der SD-Karte und <strong>15 GB</strong> auf diesem Computer",
+        need4: "Ein Computer mit <strong>Chrome</strong> oder <strong>Edge</strong>",
+        howTitle: "So funktioniert es",
+        how1: "<strong>Erstelle hier dein Zip.</strong> Wähle unten deine Spieldatei. Sie wird auf diesem Computer gelesen und nie hochgeladen.",
+        how2: "<strong>Kopiere zwei Dinge auf die SD-Karte:</strong> das Programm FH1-nx und den Inhalt deines Zips.",
+        how3: "<strong>Starte das Spiel</strong> auf der Switch. Der Tab Switch-Anleitung zeigt Schritt 2 und 3.",
+        groupFirst: "Hier anfangen",
+        groupExtras: "Extras: beim ersten Mal überspringen",
+        badgeFirst: "Erstinstallation",
+        notAdded: "Nicht hinzugefügt",
+        whichFiles: "Welche Dateien gehen?",
+        gameLead: "Wähle dein Disc-Image von Forza Horizon. Mehr brauchst du für die Erstinstallation nicht.",
+        tu4Lead: "Offizielles Spiel-Update. Nur nützlich, wenn dein FH1-nx-Release <code>fh1nx_v4.nro</code> enthält.",
+        dlcLead: "Zusätzliche Autos und Events, die du im Xbox 360 Marketplace gekauft hast.",
+        lsfgLead: "Flüssigere Bewegung durch zusätzliche Bilder. Benötigt <code>Lossless.dll</code> aus der kostenpflichtigen PC-App Lossless Scaling.",
+        step1: "<strong>Lade das Programm herunter.</strong> Hol dir das neueste FH1-nx-<code>.zip</code> von der <a href=\"https://github.com/KazekiKitten/fh1-nx/releases\" target=\"_blank\" rel=\"noopener\">Releases-Seite</a> (unter Assets) und entpacke es auf dem Computer.",
+        step2: "<strong>Prüfe den Ordnernamen.</strong> Der entpackte Ordner muss <code>fh1-nx</code> heißen. Heißt er anders, etwa <code>fh1-nx-test</code>, benenne ihn um, sonst findet das Spiel deine Dateien nicht.",
+        step3: "<strong>Entpacke das hier erstellte Zip</strong> (<code>fh1-nx.zip</code> oder <code>fh1-nx-addons.zip</code>) auf dem Computer an einem anderen Ort. Es enthält ebenfalls einen Ordner namens <code>fh1-nx</code>.",
+        step4: "<strong>Kopiere beide auf die SD-Karte.</strong> Lege zuerst den <code>fh1-nx</code>-Ordner des Programms in den Ordner <code>switch</code> der Karte, dann deinen. Bei Nachfrage die Ordner zusammenführen, nicht den ganzen Ordner ersetzen.",
+        step5: "<strong>Starte das Spiel.</strong> Halte auf der Switch <code>R</code> gedrückt, während du ein installiertes Spiel öffnest, bis das Homebrew-Menü erscheint, und wähle FH1-nx. Ein Forwarder mit <strong>39-Bit-Adressraum</strong> geht auch.",
         chooseFile: "Datei wählen",
         chooseFiles: "Dateien wählen",
         chooseFolder: "Ordner wählen",
@@ -1872,15 +2082,15 @@
         working: "Wird verarbeitet…",
         waitingLsfg: "Warte auf den LSFG-Cache…",
         lsfgSkipped: "LSFG-Cache fehlt; Zip wird ohne ihn erstellt.",
-        done: "Fertig. Erst das Release-Zip, dann {name} nach sdmc:/switch/ entpacken.",
+        done: "{name} ist fertig. Die nächsten Schritte stehen in der Switch-Anleitung.",
         failed: "Etwas ist schiefgelaufen. Siehe Protokoll.",
         downloadStarted: "Download gestartet: {name} ({size})",
         noHelper: "Der Download-Helfer läuft nicht. Seite neu laden (F5).",
         helperSilent: "Der Download-Helfer antwortet nicht. Seite neu laden (F5).",
         appTitle: 'FH1-nx Installer',
         appSub: 'Erstellt SD-Ordner aus eigenen Kopien · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">GitHub Releases</a>',
-        tabBuild: '1. Zip erstellen',
-        tabGuide: '2. Switch-Anleitung',
+        tabBuild: 'Zip erstellen',
+        tabGuide: 'Switch-Anleitung',
         themeLight: 'Hell',
         themeDark: 'Dunkel',
         notice: '<strong>Nur offizielle Quellen:</strong> diese Seite und <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx ist kostenlos und enthält nie Spieldateien; bezahlte oder gebündelte NSPs sind inoffiziell.',
@@ -1914,9 +2124,6 @@
         createZip: 'fh1-nx.zip erstellen',
         createAddons: 'fh1-nx-addons.zip erstellen',
         streamHint: 'Tab während des Downloads geöffnet lassen. Funktioniert am besten in Chrome oder Edge auf dem Desktop.',
-        step1: 'Lade die neueste <code>fh1-nx-vX.Y.Z.zip</code> von der <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Releases-Seite</a> herunter und entpacke sie nach <code>sdmc:/switch/</code>.',
-        step2: 'Entpacke auch dein erstelltes Zip (<code>fh1-nx.zip</code> oder <code>fh1-nx-addons.zip</code>) nach <code>sdmc:/switch/</code> (Reihenfolge nur bei aktivem LSFG wichtig für <code>fh1nx.toml</code>).',
-        step3: 'Starte per <strong>Title Override</strong> (<code>R</code> beim Öffnen eines Spiels halten) oder über einen Forwarder mit <strong>39-Bit-Adressraum</strong>.',
         callout1Title: 'Album- / Applet-Modus vermeiden',
         callout1Body: 'Der Applet-Modus bietet nicht genug Speicher für FH1-nx. Immer Title Override oder einen 39-Bit-Forwarder nutzen.',
         callout2Title: 'DLC verwalten & importieren',
@@ -1928,6 +2135,29 @@
         footerSource: 'Quellcode: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
       },
       ja: {
+        needTitle: "必要なもの",
+        need1: "自作アプリが動作する <strong>Atmosphère</strong> 導入済みの Switch",
+        need2: "自分で所有する <strong>Forza Horizon</strong>（Xbox 360）の <code>.iso</code> または展開済みフォルダ",
+        need3: "SD カードに約 <strong>7.5 GB の空き</strong>、このパソコンに約 <strong>15 GB の空き</strong>",
+        need4: "<strong>Chrome</strong> または <strong>Edge</strong> が使えるパソコン",
+        howTitle: "導入の流れ",
+        how1: "<strong>ここで zip を作成。</strong>下でゲームファイルを選びます。このパソコン上で読み込まれ、アップロードはされません。",
+        how2: "<strong>SD カードに 2 つコピー：</strong>FH1-nx 本体と、作成した zip の中身。",
+        how3: "<strong>Switch でゲームを起動。</strong>手順 2 と 3 は「Switchガイド」タブで説明しています。",
+        groupFirst: "ここから開始",
+        groupExtras: "追加要素：初めての方は飛ばして構いません",
+        badgeFirst: "初回に必要",
+        notAdded: "未追加",
+        whichFiles: "対応ファイルは？",
+        gameLead: "Forza Horizon のディスクイメージを選んでください。初回の導入に必要なのはこれだけです。",
+        tu4Lead: "公式のゲーム更新です。お使いの FH1-nx に <code>fh1nx_v4.nro</code> が含まれる場合のみ役立ちます。",
+        dlcLead: "Xbox 360 マーケットプレースで入手した追加の車やイベント。",
+        lsfgLead: "フレームを補間して動きを滑らかにします。有料 PC アプリ Lossless Scaling の <code>Lossless.dll</code> が必要です。",
+        step1: "<strong>本体をダウンロード。</strong><a href=\"https://github.com/KazekiKitten/fh1-nx/releases\" target=\"_blank\" rel=\"noopener\">Releases ページ</a>（Assets 欄）から最新の FH1-nx の <code>.zip</code> を入手し、パソコンで展開します。",
+        step2: "<strong>フォルダ名を確認。</strong>展開したフォルダの名前は <code>fh1-nx</code> である必要があります。<code>fh1-nx-test</code> など別の名前なら変更してください。そのままではゲームがファイルを見つけられません。",
+        step3: "<strong>ここで作成した zip を展開。</strong><code>fh1-nx.zip</code> または <code>fh1-nx-addons.zip</code> をパソコンの別の場所に展開します。こちらにも <code>fh1-nx</code> フォルダが入っています。",
+        step4: "<strong>両方を SD カードにコピー。</strong>まず本体の <code>fh1-nx</code> フォルダを SD カードの <code>switch</code> フォルダに入れ、次に自分のものを入れます。確認が出たら、フォルダ全体の置き換えではなく統合を選んでください。",
+        step5: "<strong>ゲームを起動。</strong>Switch で <code>R</code> を押しながらインストール済みのゲームを開き、自作アプリのメニューが出たら FH1-nx を選びます。<strong>39-bit アドレス空間</strong>に設定したフォワーダーでも起動できます。",
         chooseFile: "ファイルを選択",
         chooseFiles: "ファイルを選択（複数可）",
         chooseFolder: "フォルダを選択",
@@ -1953,15 +2183,15 @@
         working: "処理中…",
         waitingLsfg: "LSFG キャッシュを待っています…",
         lsfgSkipped: "LSFG キャッシュなしで zip を作成します。",
-        done: "完了。リリース版 zip、次に {name} を sdmc:/switch/ に展開してください。",
+        done: "{name} が完成しました。続きは Switchガイドをご覧ください。",
         failed: "エラーが発生しました。下のログを確認してください。",
         downloadStarted: "ダウンロード開始：{name}（{size}）",
         noHelper: "ダウンロード補助が動作していません。再読み込み（F5）してください。",
         helperSilent: "ダウンロード補助が応答しません。再読み込み（F5）してください。",
         appTitle: 'FH1-nx インストーラー',
         appSub: '所有ソフトから SD フォルダを作成 · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">GitHub Releases</a>',
-        tabBuild: '1. Zip作成',
-        tabGuide: '2. Switchガイド',
+        tabBuild: 'Zip作成',
+        tabGuide: 'Switchガイド',
         themeLight: 'ライト',
         themeDark: 'ダーク',
         notice: '<strong>公式ソースのみ：</strong>このページと <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>。FH1-nx は無料でゲームファイルを含みません。有料または同梱 NSP は非公式リパックです。',
@@ -1995,9 +2225,6 @@
         createZip: 'fh1-nx.zip を作成',
         createAddons: 'fh1-nx-addons.zip を作成',
         streamHint: 'ダウンロード中はこのタブを開いたままにしてください。デスクトップ版 Chrome / Edge 推奨。',
-        step1: '<a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Releases ページ</a>から最新の <code>fh1-nx-vX.Y.Z.zip</code> をダウンロードし、<code>sdmc:/switch/</code> に展開します。',
-        step2: '作成した zip（<code>fh1-nx.zip</code> または <code>fh1-nx-addons.zip</code>）も <code>sdmc:/switch/</code> に展開します（LSFG 有効時のみ <code>fh1nx.toml</code> 上書きのため順序が重要です）。',
-        step3: '<strong>Title Override</strong>（<code>R</code> を押しながら任意のゲームを起動）または <strong>39-bit アドレス空間</strong> 設定のフォワーダーから起動します。',
         callout1Title: 'アルバム / アプレットモードは非推奨',
         callout1Body: 'アプレットモードではメモリ不足になります。必ず Title Override または 39-bit フォワーダーを使用してください。',
         callout2Title: 'DLC の管理とインポート',
@@ -2009,6 +2236,29 @@
         footerSource: 'ソース：<a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
       },
       fr: {
+        needTitle: "Ce qu'il vous faut",
+        need1: "Une Switch avec <strong>Atmosphère</strong> qui lance déjà des homebrews",
+        need2: "Votre propre copie de <strong>Forza Horizon</strong> (Xbox 360), en <code>.iso</code> ou dossier extrait",
+        need3: "Environ <strong>7,5 Go libres</strong> sur la carte SD et <strong>15 Go</strong> sur cet ordinateur",
+        need4: "Un ordinateur avec <strong>Chrome</strong> ou <strong>Edge</strong>",
+        howTitle: "Comment ça marche",
+        how1: "<strong>Créez votre zip ici.</strong> Choisissez le fichier du jeu ci-dessous. Il est lu sur cet ordinateur et jamais envoyé.",
+        how2: "<strong>Copiez deux choses sur la carte SD :</strong> le programme FH1-nx et le contenu de votre zip.",
+        how3: "<strong>Lancez le jeu</strong> sur votre Switch. L'onglet Guide Switch détaille les étapes 2 et 3.",
+        groupFirst: "Commencez ici",
+        groupExtras: "Extras : à ignorer pour une première installation",
+        badgeFirst: "Première installation",
+        notAdded: "Non ajouté",
+        whichFiles: "Quels fichiers conviennent ?",
+        gameLead: "Choisissez l'image disque de Forza Horizon. C'est tout ce qu'il faut pour une première installation.",
+        tu4Lead: "Mise à jour officielle du jeu. Utile seulement si votre version de FH1-nx contient <code>fh1nx_v4.nro</code>.",
+        dlcLead: "Voitures et épreuves supplémentaires que vous possédez sur le Xbox 360 Marketplace.",
+        lsfgLead: "Image plus fluide grâce à des images ajoutées. Nécessite <code>Lossless.dll</code> de l'application PC payante Lossless Scaling.",
+        step1: "<strong>Téléchargez le programme.</strong> Prenez le dernier <code>.zip</code> de FH1-nx sur la <a href=\"https://github.com/KazekiKitten/fh1-nx/releases\" target=\"_blank\" rel=\"noopener\">page des releases</a> (sous Assets) et extrayez-le sur votre ordinateur.",
+        step2: "<strong>Vérifiez le nom du dossier.</strong> Le dossier extrait doit s'appeler <code>fh1-nx</code>. S'il a un autre nom, comme <code>fh1-nx-test</code>, renommez-le, sinon le jeu ne trouvera pas vos fichiers.",
+        step3: "<strong>Extrayez le zip créé ici</strong> (<code>fh1-nx.zip</code> ou <code>fh1-nx-addons.zip</code>) sur votre ordinateur, à un autre endroit. Il contient aussi un dossier nommé <code>fh1-nx</code>.",
+        step4: "<strong>Copiez les deux sur la carte SD.</strong> Placez d'abord le dossier <code>fh1-nx</code> du programme dans le dossier <code>switch</code> de la carte, puis le vôtre. Si on vous le demande, fusionnez les dossiers, ne remplacez pas le dossier entier.",
+        step5: "<strong>Lancez le jeu.</strong> Sur la Switch, maintenez <code>R</code> en ouvrant un jeu installé jusqu'à l'apparition du menu homebrew, puis choisissez FH1-nx. Un forwarder réglé sur un <strong>espace d'adressage 39 bits</strong> fonctionne aussi.",
         chooseFile: "Choisir un fichier",
         chooseFiles: "Choisir des fichiers",
         chooseFolder: "Choisir un dossier",
@@ -2034,15 +2284,15 @@
         working: "Traitement…",
         waitingLsfg: "En attente du cache LSFG…",
         lsfgSkipped: "Cache LSFG non préparé ; zip créé sans lui.",
-        done: "Terminé. Extrayez dans sdmc:/switch/ le zip de la release puis {name}.",
+        done: "{name} est prêt. Ouvrez le Guide Switch pour la suite.",
         failed: "Une erreur est survenue. Voir le journal.",
         downloadStarted: "Téléchargement lancé : {name} ({size})",
         noHelper: "L'assistant de téléchargement est inactif. Rechargez (F5).",
         helperSilent: "L'assistant de téléchargement ne répond pas. Rechargez (F5).",
         appTitle: 'Installateur FH1-nx',
         appSub: 'Prépare les dossiers SD depuis vos copies · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Releases GitHub</a>',
-        tabBuild: '1. Créer le Zip',
-        tabGuide: '2. Guide Switch',
+        tabBuild: 'Créer le Zip',
+        tabGuide: 'Guide Switch',
         themeLight: 'Clair',
         themeDark: 'Sombre',
         notice: '<strong>Sources officielles uniquement :</strong> cette page et <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx est gratuit et n\'inclut jamais de fichiers de jeu ; les NSP payants ou pré-empaquetés ne sont pas officiels.',
@@ -2076,9 +2326,6 @@
         createZip: 'Créer fh1-nx.zip',
         createAddons: 'Créer fh1-nx-addons.zip',
         streamHint: 'Gardez cet onglet ouvert pendant le téléchargement. Fonctionne mieux sur Chrome ou Edge sur ordinateur.',
-        step1: 'Téléchargez le dernier <code>fh1-nx-vX.Y.Z.zip</code> depuis la <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">page des releases</a> et extrayez-le dans <code>sdmc:/switch/</code>.',
-        step2: 'Extrayez aussi le zip généré (<code>fh1-nx.zip</code> ou <code>fh1-nx-addons.zip</code>) dans <code>sdmc:/switch/</code> (l\'ordre n\'importe qu\'avec LSFG activé pour conserver <code>fh1nx.toml</code>).',
-        step3: 'Lancez via <strong>Title Override</strong> (maintenez <code>R</code> en ouvrant un jeu installé) ou un forwarder configuré en <strong>espace d\'adressage 39 bits</strong>.',
         callout1Title: 'Évitez le mode album / applet',
         callout1Body: 'Le mode applet manque de mémoire pour FH1-nx. Utilisez toujours Title Override ou un forwarder 39 bits.',
         callout2Title: 'Gérer et importer les DLC',
@@ -2090,6 +2337,29 @@
         footerSource: 'Source : <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
       },
       ko: {
+        needTitle: "준비물",
+        need1: "<strong>Atmosphère</strong>가 설치되어 홈브류를 실행할 수 있는 Switch",
+        need2: "본인 소유의 <strong>Forza Horizon</strong>(Xbox 360) <code>.iso</code> 또는 압축을 푼 폴더",
+        need3: "SD 카드에 약 <strong>7.5GB의 여유 공간</strong>, 이 컴퓨터에 약 <strong>15GB</strong>",
+        need4: "<strong>Chrome</strong> 또는 <strong>Edge</strong>가 있는 컴퓨터",
+        howTitle: "설치 순서",
+        how1: "<strong>여기서 zip을 만듭니다.</strong> 아래에서 게임 파일을 고르세요. 이 컴퓨터에서만 읽으며 업로드되지 않습니다.",
+        how2: "<strong>SD 카드에 두 가지를 복사합니다:</strong> FH1-nx 프로그램과 만든 zip의 내용물.",
+        how3: "<strong>Switch에서 게임을 시작합니다.</strong> 2, 3단계는 Switch 가이드 탭에 있습니다.",
+        groupFirst: "여기서 시작",
+        groupExtras: "추가 항목: 처음이라면 건너뛰세요",
+        badgeFirst: "첫 설치",
+        notAdded: "추가 안 됨",
+        whichFiles: "어떤 파일을 쓸 수 있나요?",
+        gameLead: "Forza Horizon 디스크 이미지를 고르세요. 첫 설치에는 이것만 있으면 됩니다.",
+        tu4Lead: "공식 게임 업데이트입니다. 사용하는 FH1-nx 릴리스에 <code>fh1nx_v4.nro</code>가 있을 때만 쓸모가 있습니다.",
+        dlcLead: "Xbox 360 마켓플레이스에서 구입한 추가 차량과 이벤트.",
+        lsfgLead: "프레임을 추가해 움직임을 부드럽게 합니다. 유료 PC 앱 Lossless Scaling의 <code>Lossless.dll</code>이 필요합니다.",
+        step1: "<strong>프로그램을 다운로드합니다.</strong> <a href=\"https://github.com/KazekiKitten/fh1-nx/releases\" target=\"_blank\" rel=\"noopener\">Releases 페이지</a>(Assets 아래)에서 최신 FH1-nx <code>.zip</code>을 받아 컴퓨터에서 압축을 풉니다.",
+        step2: "<strong>폴더 이름을 확인합니다.</strong> 압축을 푼 폴더의 이름은 <code>fh1-nx</code>여야 합니다. <code>fh1-nx-test</code>처럼 다른 이름이면 바꾸세요. 그러지 않으면 게임이 파일을 찾지 못합니다.",
+        step3: "<strong>여기서 만든 zip의 압축을 풉니다.</strong> <code>fh1-nx.zip</code> 또는 <code>fh1-nx-addons.zip</code>을 컴퓨터의 다른 위치에 푸세요. 여기에도 <code>fh1-nx</code> 폴더가 들어 있습니다.",
+        step4: "<strong>둘 다 SD 카드에 복사합니다.</strong> 프로그램의 <code>fh1-nx</code> 폴더를 카드의 <code>switch</code> 폴더에 먼저 넣고, 그다음 직접 만든 폴더를 넣으세요. 확인 창이 나오면 폴더 전체 바꾸기가 아니라 병합을 선택하세요.",
+        step5: "<strong>게임을 시작합니다.</strong> Switch에서 <code>R</code>을 누른 채 설치된 게임을 열고, 홈브류 메뉴가 나타나면 FH1-nx를 선택하세요. <strong>39비트 주소 공간</strong>으로 설정한 포워더도 됩니다.",
         chooseFile: "파일 선택",
         chooseFiles: "파일 선택 (여러 개)",
         chooseFolder: "폴더 선택",
@@ -2115,15 +2385,15 @@
         working: "작업 중…",
         waitingLsfg: "LSFG 캐시를 기다리는 중…",
         lsfgSkipped: "LSFG 캐시 없이 zip을 생성합니다.",
-        done: "완료. 릴리스 zip을 먼저, 그다음 {name}을 sdmc:/switch/에 풉니다.",
+        done: "{name} 준비 완료. 다음 단계는 Switch 가이드를 확인하세요.",
         failed: "문제가 발생했습니다. 아래 로그를 확인하세요.",
         downloadStarted: "다운로드 시작: {name} ({size})",
         noHelper: "다운로드 도우미가 실행 중이 아닙니다. 새로고침(F5)하세요.",
         helperSilent: "다운로드 도우미가 응답하지 않습니다. 새로고침(F5)하세요.",
         appTitle: 'FH1-nx 설치 도구',
         appSub: '본인 소장 사본으로 SD 폴더 생성 · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">GitHub Releases</a>',
-        tabBuild: '1. Zip 생성',
-        tabGuide: '2. Switch 가이드',
+        tabBuild: 'Zip 생성',
+        tabGuide: 'Switch 가이드',
         themeLight: '라이트',
         themeDark: '다크',
         notice: '<strong>공식 출처만 이용하세요:</strong> 이 페이지와 <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx는 무료이며 게임 파일을 포함하지 않습니다. 유료 또는 게임 포함 NSP는 비공식 리팩입니다.',
@@ -2157,9 +2427,6 @@
         createZip: 'fh1-nx.zip 생성',
         createAddons: 'fh1-nx-addons.zip 생성',
         streamHint: '다운로드 중에는 이 탭을 열어 두세요. 데스크톱 Chrome 또는 Edge에서 가장 잘 작동합니다.',
-        step1: '<a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Releases 페이지</a>에서 최신 <code>fh1-nx-vX.Y.Z.zip</code>을 받아 <code>sdmc:/switch/</code>에 압축을 풉니다.',
-        step2: '생성된 zip(<code>fh1-nx.zip</code> 또는 <code>fh1-nx-addons.zip</code>)도 <code>sdmc:/switch/</code>에 풉니다(LSFG 사용 시 <code>fh1nx.toml</code> 적용을 위해 순서가 중요합니다).',
-        step3: '<strong>Title Override</strong>(설치된 게임 실행 시 <code>R</code> 길게 누름) 또는 <strong>39비트 주소 공간</strong> 포워더로 실행하세요.',
         callout1Title: '앨범 / 애플릿 모드 피하기',
         callout1Body: '애플릿 모드는 FH1-nx 실행에 메모리가 부족합니다. 항상 Title Override 또는 39비트 포워더를 사용하세요.',
         callout2Title: 'DLC 관리 및 가져오기',
@@ -2171,6 +2438,29 @@
         footerSource: '소스: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
       },
       pl: {
+        needTitle: "Czego potrzebujesz",
+        need1: "Switch z <strong>Atmosphère</strong>, na którym działa już homebrew",
+        need2: "Własna kopia <strong>Forza Horizon</strong> (Xbox 360) jako <code>.iso</code> lub wypakowany folder",
+        need3: "Około <strong>7,5 GB wolnego miejsca</strong> na karcie SD i <strong>15 GB</strong> na tym komputerze",
+        need4: "Komputer z <strong>Chrome</strong> lub <strong>Edge</strong>",
+        howTitle: "Jak to działa",
+        how1: "<strong>Utwórz tutaj swój zip.</strong> Wybierz poniżej plik gry. Jest odczytywany na tym komputerze i nigdy nie jest wysyłany.",
+        how2: "<strong>Skopiuj na kartę SD dwie rzeczy:</strong> program FH1-nx i zawartość swojego zipa.",
+        how3: "<strong>Uruchom grę</strong> na Switchu. Kroki 2 i 3 opisuje karta Poradnik Switch.",
+        groupFirst: "Zacznij tutaj",
+        groupExtras: "Dodatki: pomiń przy pierwszej instalacji",
+        badgeFirst: "Pierwsza instalacja",
+        notAdded: "Nie dodano",
+        whichFiles: "Jakie pliki pasują?",
+        gameLead: "Wybierz obraz płyty Forza Horizon. Do pierwszej instalacji nie potrzeba nic więcej.",
+        tu4Lead: "Oficjalna aktualizacja gry. Przydatna tylko wtedy, gdy Twoje wydanie FH1-nx zawiera <code>fh1nx_v4.nro</code>.",
+        dlcLead: "Dodatkowe samochody i wydarzenia kupione w Xbox 360 Marketplace.",
+        lsfgLead: "Płynniejszy ruch dzięki dodatkowym klatkom. Wymaga <code>Lossless.dll</code> z płatnej aplikacji PC Lossless Scaling.",
+        step1: "<strong>Pobierz program.</strong> Weź najnowszy <code>.zip</code> FH1-nx ze <a href=\"https://github.com/KazekiKitten/fh1-nx/releases\" target=\"_blank\" rel=\"noopener\">strony wydań</a> (sekcja Assets) i wypakuj go na komputerze.",
+        step2: "<strong>Sprawdź nazwę folderu.</strong> Wypakowany folder musi nazywać się <code>fh1-nx</code>. Jeśli ma inną nazwę, np. <code>fh1-nx-test</code>, zmień ją, bo inaczej gra nie znajdzie Twoich plików.",
+        step3: "<strong>Wypakuj zip utworzony tutaj</strong> (<code>fh1-nx.zip</code> lub <code>fh1-nx-addons.zip</code>) na komputerze, w innym miejscu. On też zawiera folder o nazwie <code>fh1-nx</code>.",
+        step4: "<strong>Skopiuj oba na kartę SD.</strong> Najpierw umieść folder <code>fh1-nx</code> programu w folderze <code>switch</code> na karcie, potem swój. Jeśli pojawi się pytanie, wybierz scalenie folderów, a nie zastąpienie całego folderu.",
+        step5: "<strong>Uruchom grę.</strong> Na Switchu przytrzymaj <code>R</code>, otwierając dowolną zainstalowaną grę, aż pojawi się menu homebrew, i wybierz FH1-nx. Zadziała też forwarder z <strong>39-bitową przestrzenią adresową</strong>.",
         chooseFile: "Wybierz plik",
         chooseFiles: "Wybierz pliki",
         chooseFolder: "Wybierz folder",
@@ -2196,15 +2486,15 @@
         working: "Przetwarzanie…",
         waitingLsfg: "Czekam na cache LSFG…",
         lsfgSkipped: "Brak cache LSFG; zip powstanie bez niego.",
-        done: "Gotowe. Wypakuj do sdmc:/switch/ najpierw wydanie, potem {name}.",
+        done: "Plik {name} jest gotowy. Dalsze kroki znajdziesz w Poradniku Switch.",
         failed: "Coś poszło nie tak. Zobacz dziennik.",
         downloadStarted: "Rozpoczęto pobieranie: {name} ({size})",
         noHelper: "Pomocnik pobierania nie działa. Odśwież stronę (F5).",
         helperSilent: "Pomocnik pobierania nie odpowiada. Odśwież stronę (F5).",
         appTitle: 'Instalator FH1-nx',
         appSub: 'Tworzy foldery SD z własnych kopii · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">Wydania GitHub</a>',
-        tabBuild: '1. Utwórz Zip',
-        tabGuide: '2. Poradnik Switch',
+        tabBuild: 'Utwórz Zip',
+        tabGuide: 'Poradnik Switch',
         themeLight: 'Jasny',
         themeDark: 'Ciemny',
         notice: '<strong>Tylko oficjalne źródła:</strong> ta strona i <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx jest darmowy i nigdy nie zawiera plików gry; płatne lub gotowe NSP to nieoficjalne repacki.',
@@ -2238,9 +2528,6 @@
         createZip: 'Utwórz fh1-nx.zip',
         createAddons: 'Utwórz fh1-nx-addons.zip',
         streamHint: 'Nie zamykaj tej karty podczas pobierania. Najlepiej działa w Chrome lub Edge na komputerze.',
-        step1: 'Pobierz najnowszy <code>fh1-nx-vX.Y.Z.zip</code> ze <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">strony wydań</a> i wypakuj do <code>sdmc:/switch/</code>.',
-        step2: 'Wypakuj także wygenerowany zip (<code>fh1-nx.zip</code> lub <code>fh1-nx-addons.zip</code>) do <code>sdmc:/switch/</code> (kolejność ma znaczenie tylko przy włączonym LSFG dla <code>fh1nx.toml</code>).',
-        step3: 'Uruchom przez <strong>Title Override</strong> (przytrzymaj <code>R</code> otwierając dowolną grę) lub forwarder z <strong>39-bitową przestrzenią adresową</strong>.',
         callout1Title: 'Unikaj trybu albumu / apletu',
         callout1Body: 'Tryb apletu ma za mało pamięci dla FH1-nx. Zawsze używaj Title Override lub forwardera 39-bit.',
         callout2Title: 'Zarządzanie i import DLC',
@@ -2252,6 +2539,29 @@
         footerSource: 'Kod źródłowy: <a href="https://github.com/KazekiKitten/fh1-nx" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx</a> (GPL-3.0)',
       },
       vi: {
+        needTitle: "Bạn cần có",
+        need1: "Máy Switch đã cài <strong>Atmosphère</strong> và chạy được homebrew",
+        need2: "Bản <strong>Forza Horizon</strong> (Xbox 360) của chính bạn, dạng <code>.iso</code> hoặc thư mục đã giải nén",
+        need3: "Khoảng <strong>7,5 GB trống</strong> trên thẻ SD và <strong>15 GB</strong> trên máy tính này",
+        need4: "Máy tính có <strong>Chrome</strong> hoặc <strong>Edge</strong>",
+        howTitle: "Cách thực hiện",
+        how1: "<strong>Tạo file zip tại đây.</strong> Chọn file game bên dưới. File được đọc ngay trên máy tính này và không bao giờ tải lên.",
+        how2: "<strong>Chép hai thứ vào thẻ SD:</strong> chương trình FH1-nx và nội dung file zip của bạn.",
+        how3: "<strong>Mở game</strong> trên Switch. Tab Hướng dẫn Switch chỉ rõ bước 2 và 3.",
+        groupFirst: "Bắt đầu tại đây",
+        groupExtras: "Phần bổ sung: bỏ qua nếu mới cài lần đầu",
+        badgeFirst: "Cài lần đầu",
+        notAdded: "Chưa thêm",
+        whichFiles: "Dùng được những file nào?",
+        gameLead: "Chọn file ảnh đĩa Forza Horizon. Lần cài đầu tiên chỉ cần vậy.",
+        tu4Lead: "Bản cập nhật chính thức của game. Chỉ có ích nếu bản FH1-nx của bạn có <code>fh1nx_v4.nro</code>.",
+        dlcLead: "Xe và sự kiện bổ sung bạn sở hữu từ Xbox 360 Marketplace.",
+        lsfgLead: "Chuyển động mượt hơn nhờ thêm khung hình. Cần <code>Lossless.dll</code> từ ứng dụng PC trả phí Lossless Scaling.",
+        step1: "<strong>Tải chương trình.</strong> Lấy file <code>.zip</code> FH1-nx mới nhất từ <a href=\"https://github.com/KazekiKitten/fh1-nx/releases\" target=\"_blank\" rel=\"noopener\">trang phát hành</a> (mục Assets) và giải nén trên máy tính.",
+        step2: "<strong>Kiểm tra tên thư mục.</strong> Thư mục giải nén ra phải tên là <code>fh1-nx</code>. Nếu là tên khác, ví dụ <code>fh1-nx-test</code>, hãy đổi lại, nếu không game sẽ không tìm thấy file của bạn.",
+        step3: "<strong>Giải nén file zip vừa tạo ở đây</strong> (<code>fh1-nx.zip</code> hoặc <code>fh1-nx-addons.zip</code>) trên máy tính, ở một chỗ khác. Trong đó cũng có thư mục tên <code>fh1-nx</code>.",
+        step4: "<strong>Chép cả hai vào thẻ SD.</strong> Đặt thư mục <code>fh1-nx</code> của chương trình vào thư mục <code>switch</code> trên thẻ trước, rồi đến thư mục của bạn. Nếu được hỏi, hãy chọn gộp thư mục, đừng thay thế cả thư mục.",
+        step5: "<strong>Mở game.</strong> Trên Switch, giữ <code>R</code> khi mở một game đã cài cho đến khi hiện menu homebrew, rồi chọn FH1-nx. Forwarder đặt <strong>không gian địa chỉ 39-bit</strong> cũng dùng được.",
         chooseFile: "Chọn file",
         chooseFiles: "Chọn các file",
         chooseFolder: "Chọn thư mục",
@@ -2277,15 +2587,15 @@
         working: "Đang xử lý…",
         waitingLsfg: "Đang chờ bộ đệm LSFG…",
         lsfgSkipped: "Chưa có bộ đệm LSFG; tạo zip không kèm nó.",
-        done: "Xong. Giải nén bản release trước, rồi {name}, vào sdmc:/switch/.",
+        done: "{name} đã sẵn sàng. Mở Hướng dẫn Switch để xem bước tiếp theo.",
         failed: "Đã xảy ra lỗi. Xem nhật ký bên dưới.",
         downloadStarted: "Đã bắt đầu tải: {name} ({size})",
         noHelper: "Trình hỗ trợ tải chưa chạy. Tải lại trang (F5).",
         helperSilent: "Trình hỗ trợ tải không phản hồi. Tải lại trang (F5).",
         appTitle: 'Trình cài đặt FH1-nx',
         appSub: 'Tạo thư mục thẻ SD từ bản sao của bạn · <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">GitHub Releases</a>',
-        tabBuild: '1. Tạo file Zip',
-        tabGuide: '2. Hướng dẫn Switch',
+        tabBuild: 'Tạo file Zip',
+        tabGuide: 'Hướng dẫn Switch',
         themeLight: 'Sáng',
         themeDark: 'Tối',
         notice: '<strong>Chỉ tải từ nguồn chính thức:</strong> trang này và <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">github.com/KazekiKitten/fh1-nx/releases</a>. FH1-nx hoàn toàn miễn phí và không kèm file game; các bản NSP trả phí hoặc đóng gói sẵn đều không chính thức.',
@@ -2319,9 +2629,6 @@
         createZip: 'Tạo fh1-nx.zip',
         createAddons: 'Tạo fh1-nx-addons.zip',
         streamHint: 'Giữ nguyên tab này trong lúc tải xuống. Hoạt động tốt nhất trên Chrome hoặc Edge máy tính.',
-        step1: 'Tải bản <code>fh1-nx-vX.Y.Z.zip</code> mới nhất từ <a href="https://github.com/KazekiKitten/fh1-nx/releases" target="_blank" rel="noopener">trang phát hành</a> và giải nén vào <code>sdmc:/switch/</code>.',
-        step2: 'Giải nén file zip vừa tạo (<code>fh1-nx.zip</code> hoặc <code>fh1-nx-addons.zip</code>) vào <code>sdmc:/switch/</code> (thứ tự chỉ quan trọng khi bật LSFG để ghi đè <code>fh1nx.toml</code>).',
-        step3: 'Khởi chạy bằng <strong>Title Override</strong> (giữ <code>R</code> khi mở bất kỳ game nào đã cài) hoặc forwarder cấu hình <strong>không gian địa chỉ 39-bit</strong>.',
         callout1Title: 'Tránh chế độ Album / Applet',
         callout1Body: 'Chế độ Applet không đủ bộ nhớ để chạy FH1-nx. Luôn dùng Title Override hoặc forwarder 39-bit.',
         callout2Title: 'Quản lý & nhập DLC',
@@ -2407,7 +2714,9 @@
         const target = document.querySelector(`fieldset.card[data-step="${row.dataset.target}"]`);
         if (!target) return;
         setCardOpen(target, true);
-        target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        // Wait for the card to finish opening, or only its header would be scrolled into view.
+        Promise.allSettled(target.getAnimations({ subtree: true }).map((a) => a.finished))
+          .then(() => target.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
       });
     });
 
