@@ -90,7 +90,7 @@ function setStep(step, count, warning, ready = count > 0) {
   card.classList.toggle('has-warning', Boolean(warning));
   row.classList.toggle('is-ready', ready && !warning);
   row.classList.toggle('has-warning', Boolean(warning));
-  row.querySelector('.manifest-state').textContent = warning ? tr('badgeCheck') : ready ? tr('badgeReady') : '—';
+  row.querySelector('.manifest-state').textContent = warning ? tr('badgeCheck') : ready ? tr('badgeReady') : tr('notAdded');
   const note = $(`${step}-note`);
   note.textContent = warning ? tr(warning) : '';
   note.hidden = !warning;
