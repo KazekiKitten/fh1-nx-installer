@@ -1,5 +1,5 @@
-// The page: picks the base game, Title Update 4, and/or DLC packs, optionally prepares the LSFG cache from
-// Lossless.dll, runs worker.js and hands its zip stream to sw.js.
+// The page: picks any of the base game, Title Update 4, DLC packs and the LSFG cache made from Lossless.dll,
+// runs worker.js and hands its zip stream to sw.js.
 
 import { cancelLsfg, prepareLsfg } from './lib/lsfg.js';
 
@@ -150,14 +150,14 @@ function refresh() {
 
   const frameGen = $('lsfg-mode').value !== 'off';
   const lsfgWarning =
-    notes.lsfg || (frameGen && !dll ? 'lsfgNeedsDll' : !frameGen && lsfgCache ? 'lsfgIsOff' : null);
+    notes.lsfg || (frameGen && !dll ? 'lsfgNeedsDll' : game && !frameGen && lsfgCache ? 'lsfgIsOff' : null);
   setStep('lsfg', dll ? 1 : 0, lsfgWarning, Boolean(lsfgCache));
-  renderLsfgStatus();
+  renderLsfgStatus(Boolean(game));
 
-  const hasAny = Boolean(game || tu4.length || dlc.length);
+  const hasAny = Boolean(game || tu4.length || dlc.length || lsfgCache);
   startButton.textContent = tr(busy ? 'building' : !hasAny || game ? 'createZip' : 'createAddons');
   startButton.disabled = busy || !hasAny;
-  $('action-hint').textContent = hasAny ? '' : tr(dll ? 'hintLsfgOnly' : 'hintPick');
+  $('action-hint').textContent = hasAny ? '' : tr(lsfgState?.key === 'lsfgPreparing' ? 'waitingLsfg' : 'hintPick');
 
   for (const el of document.querySelectorAll('input, select, button.secondary:not(#open-guide)')) {
     el.disabled = busy;
@@ -174,13 +174,15 @@ let lsfgSeq = 0;
 
 let lsfgState = null; // { key, vars, error }, or null when no DLL is selected
 
-function renderLsfgStatus() {
+function renderLsfgStatus(withGame) {
   const el = $('lsfg-status');
   // The idle text contains <code> markup; other states include file names, so they are set as text.
   if (!lsfgState) {
     el.innerHTML = tr('lsfgDefaultStatus');
   } else {
     el.textContent = tr(lsfgState.key, lsfgState.vars);
+    // Only a zip with the game carries fh1nx.toml (lib/installer.js).
+    if (lsfgCache && !withGame) el.textContent += `. ${tr('lsfgAddon')}`;
   }
   el.style.color = lsfgState?.error ? 'var(--bad)' : '';
 }
@@ -341,7 +343,7 @@ startButton.addEventListener('click', async () => {
   const game = gameSource();
   const tu4 = tu4Source();
   const dlc = dlcSource();
-  if (busy || (!game && !tu4.length && !dlc.length)) {
+  if (busy || (!game && !tu4.length && !dlc.length && !lsfgCache)) {
     return;
   }
   busy = true;

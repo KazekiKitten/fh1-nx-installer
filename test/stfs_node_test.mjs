@@ -490,7 +490,7 @@ async function testCreatePackageAddonsAndMerging() {
   assert.equal(outBytes.length, announcedSize, 'exact zipSize must match written ZIP bytes');
   assert.equal(result.tu4Files, 4);
   assert.equal(result.dlcPacks.length, 1);
-  assert.equal(result.lsfg, '30x2');
+  assert.equal(result.lsfg, null);
   assert.equal(result.lsfgFiles, 2);
 
   // Read the produced ZIP back and check every entry + merged license_mask in .header!
@@ -515,14 +515,8 @@ async function testCreatePackageAddonsAndMerging() {
   assert.ok(dataEnt, 'missing DLC payload entry');
   assert.deepEqual(await dataEnt.read(0, dataEnt.size), dlcFileBytes);
 
-  // LSFG: fh1nx.toml carries the page's frame-generation choice; the prepared cache lands under lsfg/Cache/.
-  const tomlEnt = byZipPath.get('fh1-nx/fh1nx.toml');
-  assert.ok(tomlEnt, 'missing fh1nx.toml entry');
-  const tomlText = new TextDecoder().decode(await tomlEnt.read(0, tomlEnt.size));
-  assert.match(tomlText, /^fh1_lsfg = "30x2"$/m);
-  assert.match(tomlText, /^fh1_lsfg_quality = "quality"$/m);
-  assert.match(tomlText, /^fh1_limite_fps = "30"$/m);
-  assert.ok(!/^#fh1_lsfg /m.test(tomlText), 'fh1_lsfg must be uncommented');
+  // An add-on zip must not replace the settings of an installed game, even with a mode chosen on the page.
+  assert.ok(!byZipPath.has('fh1-nx/fh1nx.toml'), 'add-on zip must not carry fh1nx.toml');
 
   const lsfgPerf = byZipPath.get('fh1-nx/lsfg/Cache/Performance/manifest.bin');
   assert.ok(lsfgPerf, 'missing LSFG Performance manifest');
@@ -530,6 +524,40 @@ async function testCreatePackageAddonsAndMerging() {
   const lsfgQual = byZipPath.get('fh1-nx/lsfg/Cache/Quality/module_000.dksh');
   assert.ok(lsfgQual, 'missing LSFG Quality module');
   assert.deepEqual(await lsfgQual.read(0, lsfgQual.size), lsfgModule);
+
+  // Every extra also builds on its own, in any mix; only a zip with the game carries fh1nx.toml.
+  const parts = {
+    game: { gameFiles: [memSource(buildSyntheticXex(), 'default.xex')] },
+    tu4: { tu4Sources: [memSource(tu4Stfs, 'TU_4000D145')] },
+    dlc: { dlcSources: [memSource(dlcStfs1, 'dec_ign_v1')] },
+    lsfg: { lsfgFiles: [{ path: 'lsfg/Cache/Performance/manifest.bin', data: lsfgManifest }] },
+  };
+  const folderOf = { game: 'game_root', tu4: 'title-update-v4', dlc: 'dlc', lsfg: 'lsfg' };
+  const manifest = JSON.parse(fs.readFileSync(path.join(releaseDir, 'manifest.json'), 'utf8'));
+  const build = async (names) => {
+    const chunks = [];
+    const input = Object.assign({ lsfg: { mode: '30x2', quality: 'quality' }, playerTemplate }, ...names.map((n) => parts[n]));
+    const { filename } = await createPackage(
+      input,
+      { manifest, tu4Catalog: syntheticTu4Catalog, dlcCatalog },
+      { write: async (b) => void chunks.push(Buffer.from(b)), close: async () => {} }
+    );
+    return { filename, entries: await listZipEntries(memSource(new Uint8Array(Buffer.concat(chunks)), filename)) };
+  };
+  for (const names of [['tu4'], ['dlc'], ['lsfg'], ['dlc', 'tu4'], ['dlc', 'lsfg'], ['tu4', 'lsfg'], ['game', 'lsfg']]) {
+    const { filename, entries } = await build(names);
+    const withGame = names.includes('game');
+    assert.equal(filename, withGame ? 'fh1-nx.zip' : 'fh1-nx-addons.zip');
+    const folders = new Set(entries.map((e) => e.path.split('/')[1]));
+    assert.deepEqual([...folders].sort(), [...names.map((n) => folderOf[n]), ...(withGame ? ['fh1nx.toml'] : [])].sort());
+    if (!withGame) continue;
+    const toml = entries.find((e) => e.path === 'fh1-nx/fh1nx.toml');
+    const tomlText = new TextDecoder().decode(await toml.read(0, toml.size));
+    assert.match(tomlText, /^fh1_lsfg = "30x2"$/m);
+    assert.match(tomlText, /^fh1_lsfg_quality = "quality"$/m);
+    assert.match(tomlText, /^fh1_limite_fps = "30"$/m);
+  }
+  await assert.rejects(() => build([]), /Choose at least one item/);
 
   // Verify wrong Title ID is rejected cleanly.
   const wrongTitleStfs = buildSyntheticStfs({
