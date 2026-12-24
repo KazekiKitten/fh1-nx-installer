@@ -88,7 +88,7 @@ self.onmessage = async ({ data }) => {
     const game = data.game ?? (data.kind ? { kind: data.kind, file: data.file, entries: data.entries } : null);
     const tu4Items = data.tu4 || [];
     const dlcItems = data.dlc || [];
-    const lsfg = data.lsfg && data.lsfg.mode && data.lsfg.mode !== 'off' ? data.lsfg : null;
+    const lsfg = game && data.lsfg && data.lsfg.mode && data.lsfg.mode !== 'off' ? data.lsfg : null;
     const lsfgFiles = Array.isArray(data.lsfgFiles) ? data.lsfgFiles : null;
 
     if (game) log('Reading the game files');
@@ -102,7 +102,6 @@ self.onmessage = async ({ data }) => {
       dlcSources.length ? fetchJson(`${base}release/dlc_catalog.json`) : Promise.resolve(null),
       lsfg ? fetchText(`${base}release/fh1nx_template.toml`) : Promise.resolve(null),
     ]);
-    if (lsfg) log(`LSFG frame generation: ${lsfg.mode} (quality: ${lsfg.quality || 'performance'})`);
 
     const result = await createPackage(
       { gameFiles, tu4Sources, dlcSources, lsfg, playerTemplate, lsfgFiles },

@@ -7,7 +7,8 @@ Main page at https://github.com/KazekiKitten/fh1-nx
 The installer page for FH1-nx. You give it your own copy of Forza Horizon (an ISO or extracted folder), and optionally
 Xbox 360 Title Update 4 (`4000D145`), Xbox 360 Marketplace DLC packages (STFS containers, `.zip` archives, or
 extracted `4D5309C9` folders), and your own `Lossless.dll` from Lossless Scaling for LSFG frame generation. It builds
-a ready-to-extract zip (`fh1-nx.zip` or `fh1-nx-addons.zip`) for `sdmc:/switch/`. Everything runs locally in your
+a ready-to-extract zip for `sdmc:/switch/`: `fh1-nx.zip` with the game, or `fh1-nx-addons.zip` with only the extras you
+pick (DLC, Title Update 4 and the LSFG cache, in any combination, without the ISO). Everything runs locally in your
 browser: your files never get uploaded. The program and its shader files come from the
 [releases page](https://github.com/KazekiKitten/fh1-nx/releases), not from here.
 
@@ -27,7 +28,8 @@ browser: your files never get uploaded. The program and its shader files come fr
    Quality), and select your `Lossless.dll`. The page prepares FH1-nx's LSFG shader cache from it in the browser
    (the vendored WASM preparer in `wasm/`: lsfg-deko3d + SPIRV-Cross + UAM, from blacklight_reswitch) for both
    Performance and Quality, writes the cache into `fh1-nx/lsfg/Cache/`, and adds `fh1nx.toml` with the chosen
-   `fh1_lsfg` / `fh1_lsfg_quality`. Extract the release zip first so this `fh1nx.toml` wins. Without the cache the
+   `fh1_lsfg` / `fh1_lsfg_quality`. Extract the release zip first so this `fh1nx.toml` wins. An add-on zip
+   never contains `fh1nx.toml`, so it keeps the settings of an installed game. Without the cache the
    game runs without frame generation; the mode can also be changed in-game (Settings → Performance).
 5. Streams the zip to disk through the service worker, so multi-gigabyte archives never have to fit in memory.
 
@@ -41,7 +43,7 @@ fh1-nx/
     00000002/<PACKAGE_ID>/...                     (optional: extracted DLC payloads)
     Headers/00000002/<PACKAGE_ID>.header          (optional: ContentManager metadata)
   lsfg/Cache/{Performance,Quality}/               (optional: LSFG shader cache from your Lossless.dll)
-  fh1nx.toml                                      (optional: only with LSFG mode enabled)
+  fh1nx.toml                                      (optional: only with the base game and LSFG mode enabled)
 ```
 
 ## Layout
@@ -63,7 +65,7 @@ python3 serve.py 8193                              # then open http://127.0.0.1:
 node test/stfs_node_test.mjs                       # automated STFS / .header / unzip / packaging / LSFG tests
 node test/package_node.mjs <game .iso or folder> out.zip
 node test/package_node.mjs --tu4 <tu4_stfs_or_dir> --dlc <pack1> --dlc <pack2.zip> fh1-nx-addons.zip
-node test/package_node.mjs --lossless-dll <Lossless.dll> --lsfg-mode 30x2 fh1-nx-addons.zip
+node test/package_node.mjs --lossless-dll <Lossless.dll> fh1-nx-addons.zip
 ```
 
 The page is served by GitHub Pages from the `main` branch.
