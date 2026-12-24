@@ -29,6 +29,7 @@ function log(text, error = false) {
   line.textContent = text;
   if (error) {
     line.className = 'error';
+    $('log-box').open = true;
   }
   logBox.appendChild(line);
   logBox.scrollTop = logBox.scrollHeight;
@@ -157,7 +158,6 @@ function refresh() {
   const hasAny = Boolean(game || tu4.length || dlc.length || lsfgCache);
   startButton.textContent = tr(busy ? 'building' : !hasAny || game ? 'createZip' : 'createAddons');
   startButton.disabled = busy || !hasAny;
-  $('action-hint').textContent = hasAny ? '' : tr(lsfgState?.key === 'lsfgPreparing' ? 'waitingLsfg' : 'hintPick');
 
   for (const el of document.querySelectorAll('input, select, button.secondary:not(#open-guide)')) {
     el.disabled = busy;
@@ -357,6 +357,7 @@ startButton.addEventListener('click', async () => {
   }
   const current = () => navigator.serviceWorker.controller;
   logBox.textContent = '';
+  $('log-box').open = false;
   $('open-guide').hidden = true;
   $('copy-log').hidden = true;
   if (lsfgRun) {
@@ -382,14 +383,9 @@ startButton.addEventListener('click', async () => {
     clearInterval(keepAlive);
     worker.terminate();
     busy = false;
-    if (error) {
-      $('progress').hidden = true;
-      $('percent').textContent = '';
-    } else {
-      $('progress').value = 1;
-      $('percent').textContent = '100%';
-      $('open-guide').hidden = false;
-    }
+    $('progress').hidden = true;
+    $('percent').textContent = '';
+    $('open-guide').hidden = error;
     setStatus(key, vars, error);
     $('copy-log').hidden = !logBox.childElementCount;
     refresh();
