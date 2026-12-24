@@ -45,7 +45,6 @@ function buildSyntheticStfs({
   files = [],
 }) {
   const baseOffset = 0xa000;
-  const tableShift = readOnly ? 0 : 1;
   const bph = readOnly ? 1 : 2;
 
   // Build directory tree (unique parent dirs + leaf files).
@@ -65,7 +64,7 @@ function buildSyntheticStfs({
     return idx;
   }
 
-  // Block 0 is the 1-block file table; file data starts at block 1.
+  // Block 0 is the first block of the file table (64 entries each, the others come last); file data starts at block 1.
   let nextDataBlock = 1;
   const blockNextMap = new Map();
   blockNextMap.set(0, 0xffffff);
@@ -98,11 +97,17 @@ function buildSyntheticStfs({
     });
   }
 
+  const tableBlocks = [0];
+  while (tableBlocks.length * 64 < dirEntries.length) {
+    blockNextMap.set(tableBlocks.at(-1), nextDataBlock);
+    blockNextMap.set(nextDataBlock, 0xffffff);
+    tableBlocks.push(nextDataBlock++);
+  }
   const totalBlocks = nextDataBlock;
-  assert(totalBlocks <= 170, 'synthetic test builder supports up to 170 blocks');
+  assert(totalBlocks <= 28900, 'synthetic test builder supports up to 28900 blocks');
 
-  // Serialize 64-byte STFS directory entries into block 0.
-  const fileTableBlock = new Uint8Array(BLOCK_SIZE);
+  // Serialize 64-byte STFS directory entries into the file table.
+  const fileTableBlock = new Uint8Array(BLOCK_SIZE * tableBlocks.length);
   const enc = new TextEncoder();
   for (let i = 0; i < dirEntries.length; i++) {
     const e = dirEntries[i];
@@ -127,9 +132,14 @@ function buildSyntheticStfs({
     fileTableBlock[off + 54] = (e.length >>> 8) & 0xff;
     fileTableBlock[off + 55] = e.length & 0xff;
   }
-  blockPayloads.set(0, fileTableBlock);
+  tableBlocks.forEach((b, i) => blockPayloads.set(b, fileTableBlock.subarray(i * BLOCK_SIZE, (i + 1) * BLOCK_SIZE)));
 
-  const backingCount = totalBlocks + (1 << tableShift);
+  // As sdk-fh1nx's BlockToOffsetSTFS and BlockToHashBlockNumberSTFS: a hash table before every 170 blocks, and the level 1
+  // table after the first 170.
+  const dataBacking = (b) => b + (Math.floor(b / 170) + 1) * bph + (b >= 170 ? bph : 0);
+  const l0Backing = (b) => (b < 170 ? 0 : Math.floor(b / 170) * (170 + bph) + bph);
+  const l1Backing = 170 + bph;
+  const backingCount = dataBacking(totalBlocks - 1) + 1;
   const buf = new Uint8Array(baseOffset + backingCount * BLOCK_SIZE);
   const dv = new DataView(buf.buffer);
 
@@ -148,7 +158,7 @@ function buildSyntheticStfs({
   dv.setUint32(0x360, titleId >>> 0, false);
   buf[0x379] = 0x24; // descriptor size
   buf[0x37b] = readOnly ? 0x01 : 0x02; // readOnly or root_active_index=1 for RW
-  dv.setUint16(0x37c, 1, true); // file_table_block_count = 1 (LE)
+  dv.setUint16(0x37c, tableBlocks.length, true); // file_table_block_count (LE)
   buf[0x37e] = 0; // file_table_block_number = 0 (LE24)
   dv.setUint32(0x395, totalBlocks, false);
   dv.setUint32(0x3a9, 0, false); // volume_type = STFS
@@ -159,17 +169,20 @@ function buildSyntheticStfs({
     buf[0x411 + i * 2 + 1] = ch & 0xff;
   }
 
-  // Write L0 hash table (at offset baseOffset, or baseOffset + BLOCK_SIZE for RW root_active_index=1)
-  const l0Off = baseOffset + (readOnly ? 0 : BLOCK_SIZE);
+  // Write the hash tables (the second copy of each for RW: root_active_index=1, and the level 1 entries say so too)
+  const copy = readOnly ? 0 : 1;
   for (let b = 0; b < totalBlocks; b++) {
     const next = blockNextMap.get(b) ?? 0xffffff;
-    dv.setUint32(l0Off + b * 24 + 20, (0x80 << 24) | (next & 0xffffff), false);
+    const l0Off = baseOffset + (l0Backing(b) + copy) * BLOCK_SIZE;
+    dv.setUint32(l0Off + (b % 170) * 24 + 20, (0x80 << 24) | (next & 0xffffff), false);
+    if (totalBlocks > 170) {
+      dv.setUint32(baseOffset + (l1Backing + copy) * BLOCK_SIZE + Math.floor(b / 170) * 24 + 20, copy << 30, false);
+    }
   }
 
-  // Write data blocks (backing = block + bph)
+  // Write data blocks
   for (let b = 0; b < totalBlocks; b++) {
-    const backing = b + bph;
-    buf.set(blockPayloads.get(b), baseOffset + backing * BLOCK_SIZE);
+    buf.set(blockPayloads.get(b), baseOffset + dataBacking(b) * BLOCK_SIZE);
   }
 
   return buf;
@@ -320,6 +333,38 @@ async function testStfsReadOnlyAndReadWrite() {
     const gotSmall = await byPath.get('readme.txt').read(0, smallFile.length);
     assert.deepEqual(gotSmall, smallFile);
   }
+}
+
+// The 1000 Club pack: over 64 entries and 170 blocks. Its first 64 entries were all that got installed (2026-12-24).
+async function testStfsLongFileTable() {
+  for (const readOnly of [true, false]) {
+    const files = [];
+    for (let i = 0; i < 218; i++) {
+      const bytes = new Uint8Array(BLOCK_SIZE * 2 + i).fill(i + 1);
+      files.push({ path: `Media/carchallenges/carchallenges_${1000 + i}.xml`, bytes, contiguous: i % 2 === 0 });
+    }
+    const parsed = await parseStfs(memSource(buildSyntheticStfs({ readOnly, files }), 'club.stfs'));
+    assert.deepEqual(parsed.files.map((f) => f.path), files.map((f) => f.path));
+    for (const [i, f] of parsed.files.entries()) {
+      assert.deepEqual(await f.read(0, f.size), files[i].bytes, `${f.path} (readOnly ${readOnly})`);
+    }
+  }
+}
+
+const readLe24 = (d, at) => d[at] | (d[at + 1] << 8) | (d[at + 2] << 16);
+
+async function testStfsDamagedPackage() {
+  const files = [{ path: 'a.bin', bytes: new Uint8Array(BLOCK_SIZE * 3).fill(7), contiguous: false }];
+  const good = buildSyntheticStfs({ readOnly: true, files });
+  const list = 0xa000 + (readLe24(good, 0x37e) + 1) * BLOCK_SIZE;
+  // Cut off inside the file list.
+  await assert.rejects(parseStfs(memSource(good.slice(0, list + 100), 'cut.stfs')), /damaged file list/);
+  // The file's first block names itself as the next one.
+  const loop = good.slice();
+  const first = readLe24(good, list + 47);
+  loop.set([first >> 16, (first >> 8) & 255, first & 255], 0xa000 + first * 24 + 21);
+  const [file] = (await parseStfs(memSource(loop, 'loop.stfs'))).files;
+  await assert.rejects(file.read(0, file.size), /repeats itself/);
 }
 
 async function testUnzipStoreAndDeflate() {
@@ -604,6 +649,8 @@ async function testLsfgBundleSmoke() {
 await testSha256MatchesWebCrypto();
 await testContentHeaderBinaryLayout();
 await testStfsReadOnlyAndReadWrite();
+await testStfsLongFileTable();
+await testStfsDamagedPackage();
 await testUnzipStoreAndDeflate();
 await testCreatePackageAddonsAndMerging();
 await testIdentifyGameRegionalDiscs();
