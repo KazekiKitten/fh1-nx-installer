@@ -351,6 +351,22 @@ async function testStfsLongFileTable() {
   }
 }
 
+const readLe24 = (d, at) => d[at] | (d[at + 1] << 8) | (d[at + 2] << 16);
+
+async function testStfsDamagedPackage() {
+  const files = [{ path: 'a.bin', bytes: new Uint8Array(BLOCK_SIZE * 3).fill(7), contiguous: false }];
+  const good = buildSyntheticStfs({ readOnly: true, files });
+  const list = 0xa000 + (readLe24(good, 0x37e) + 1) * BLOCK_SIZE;
+  // Cut off inside the file list.
+  await assert.rejects(parseStfs(memSource(good.slice(0, list + 100), 'cut.stfs')), /damaged file list/);
+  // The file's first block names itself as the next one.
+  const loop = good.slice();
+  const first = readLe24(good, list + 47);
+  loop.set([first >> 16, (first >> 8) & 255, first & 255], 0xa000 + first * 24 + 21);
+  const [file] = (await parseStfs(memSource(loop, 'loop.stfs'))).files;
+  await assert.rejects(file.read(0, file.size), /repeats itself/);
+}
+
 async function testUnzipStoreAndDeflate() {
   const payloadA = new TextEncoder().encode('Stored payload content 0123456789'.repeat(200));
   const payloadB = new TextEncoder().encode('Deflated payload content ABCDEFGH'.repeat(500));
@@ -634,6 +650,7 @@ await testSha256MatchesWebCrypto();
 await testContentHeaderBinaryLayout();
 await testStfsReadOnlyAndReadWrite();
 await testStfsLongFileTable();
+await testStfsDamagedPackage();
 await testUnzipStoreAndDeflate();
 await testCreatePackageAddonsAndMerging();
 await testIdentifyGameRegionalDiscs();
